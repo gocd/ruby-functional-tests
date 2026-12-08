@@ -82,6 +82,7 @@ module Pages
 
     def apply_changes
       agents_menu[0].find("div[data-test-id='association']").find('button', text: 'Apply').click
+      assert_success_message('updated for') # don't reload until the update request has completed
       reload_page
     end
 
@@ -90,14 +91,32 @@ module Pages
       wait_until_agents_menu_visible(wait: 5)
     end
 
+    # Enable/Disable/Delete selected agents, waiting for the request to complete (e.g. "Disabled 1 agent")
+    def perform(action)
+      click_on action.upcase
+      assert_success_message("#{action.capitalize}d ")
+    end
+
+    def assert_success_message(text)
+      page.assert_selector("[data-test-id='flash-message-success']", text: text, wait: 10)
+    end
+
     def summary_count(label)
       page.find("[data-test-id='key-value-value-#{label.downcase}']").find('span').text
     end
 
     def get_listed_agents(column_name)
-      headers = {}
-      agents_head.all('th').each_with_index { |head, index| headers.merge!(head.text.to_s => (index + 1).to_s) }
-      agents_row.map { |row| row.find("td:nth-child(#{headers[column_name.upcase]})").text }
+      column = column_index(column_name)
+      agents_row.map { |row| row.find("td:nth-child(#{column})").text }
+    end
+
+    # Waits for the agent's status, which only updates once the agents list is re-fetched after an action
+    def assert_agent_status(row, status)
+      page.assert_selector("div[data-test-id='tab-content-0'] table[data-test-id='table'] > tbody > tr:nth-child(#{row}) > td:nth-child(#{column_index('Status')})", exact_text: status)
+    end
+
+    def column_index(column_name)
+      agents_head.all('th').map(&:text).index(column_name.upcase) + 1
     end
 
     def get_message

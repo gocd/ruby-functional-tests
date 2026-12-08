@@ -155,12 +155,10 @@ step 'ArtifactSetAndValidate <table>' do |table|
     end
     save_status = row['saveStatus']
     if save_status.start_with?("ERROR::")
-      save_status_msg = general_settings_page.error_message.text
-      save_status     = save_status[7..-1]
+      general_settings_page.assert_selector('div[data-test-id="flash-message-alert"]', text: save_status[7..-1])
     else
-      save_status_msg = general_settings_page.get_message
+      general_settings_page.assert_selector('div[data-test-id="flash-message-success"]', text: save_status)
     end
-    assert_includes save_status_msg, save_status, "Expected '#{save_status_msg}' to contain '#{save_status}'"
   end
 end
 

@@ -91,11 +91,11 @@ step 'Verify agents <column> has values in order as <values>' do |col, val|
 end
 
 step '<action> agent' do |action|
-  agents_spa_page.click_on action.upcase
+  agents_spa_page.perform action
 end
 
 step 'Verify agent <row> status is <status>' do |row, status|
-  assert_equal status, agents_spa_page.get_listed_agents('Status')[row.to_i - 1], "Agent at #{row} is not at expected state #{status}"
+  agents_spa_page.assert_agent_status row.to_i, status
 end
 
 step 'Verify listed agents count is <count>' do |count|
@@ -130,5 +130,5 @@ end
 
 step 'Approve a pending agent' do |_count|
   agents_spa_page.select_agent_with_status('Pending')
-  agents_spa_page.click_on 'ENABLE'
+  agents_spa_page.perform 'Enable'
 end

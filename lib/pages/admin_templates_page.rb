@@ -79,6 +79,7 @@ module Pages
     def delete_template(template)
       page.find("[data-test-id='delete-template-#{template.downcase}']").click
       page.find("[data-test-id='button-delete']").click
+      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
     end
 
   end

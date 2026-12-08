@@ -23,7 +23,7 @@ step "Verify page title is <title>" do |title|
 end
 
 step "Verify <count> notifications are present" do |count|
-  assert_equal count.to_i, preferences_page.notifications_configured
+  preferences_page.assert_notifications_configured(count.to_i)
 end
 
 step "Set pipeline as <pipeline>" do |pipeline|

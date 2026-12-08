@@ -36,6 +36,10 @@ module Pages
       page.all('table[data-test-id="table"] tbody tr').count
     end
 
+    def assert_notifications_configured(count)
+      page.assert_selector('table[data-test-id="table"] tbody tr', count: count)
+    end
+
     def delete_notification(row)
       page.all('table[data-test-id="table"] tbody tr')[row.to_i - 1]
           .find('button[data-test-id="notification-filter-delete"]')

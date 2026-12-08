@@ -19,9 +19,9 @@ step "On pipelines page" do
 end
 
 step "Verify groups <groups> are visible on new page" do |groups|
-  actual   = new_pipeline_group_page.all('[data-test-id="pipeline-group-name"]').collect(&:text).sort
-  expected = groups.split(/[\s,]+/).map(&:strip).sort
-  assert_true (expected - actual).empty?, "Assertion failed. Expected: #{expected}, Actual: #{actual}"
+  groups.split(/[\s,]+/).map(&:strip).each do |group|
+    new_pipeline_group_page.assert_selector('[data-test-id="pipeline-group-name"]', exact_text: group)
+  end
 end
 
 step "Click on edit pipeline group <group>" do |group|

@@ -57,7 +57,11 @@ module Pages
     end
 
     def has_pipeline(pipeline, env)
-      page.find("[data-test-id='pipelines-for-#{env}'] ul[data-test-id='pipelines-content']").text.include? scenario_state.get(pipeline)
+      page.find("[data-test-id='pipelines-for-#{env}'] ul[data-test-id='pipelines-content']").has_text?(scenario_state.get(pipeline))
+    end
+
+    def has_no_pipeline(pipeline, env)
+      page.find("[data-test-id='pipelines-for-#{env}'] ul[data-test-id='pipelines-content']").has_no_text?(scenario_state.get(pipeline))
     end
 
     def edit_agent_association_for(env)
@@ -94,12 +98,13 @@ module Pages
     end
 
     def verify_added_environment_variables(variable, env)
-      page.find("[data-test-id='environment-variables-for-#{env}']").find("[data-test-id='environment-variables-content']").has_css?('li', text: variable)
+      page.find("[data-test-id='environment-variables-for-#{env}']").find("[data-test-id='environment-variables-content']").assert_selector('li', text: variable)
     end
 
     def delete_environment(env)
       page.find("div[data-test-id='collapsible-panel-for-env-env1']").find("[data-test-id='Delete-icon']").click
       page.find("[data-test-id='button-delete']").click
+      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
     end
 
     def has_enabled_delete_button(env)

@@ -73,11 +73,11 @@ module Pages
     end
 
     def enabled?(user)
-      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").find("[data-test-id='user-enabled']").text.eql? 'Yes'
+      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").has_css?("[data-test-id='user-enabled']", exact_text: 'Yes')
     end
 
     def disabled?(user)
-      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").find("[data-test-id='user-enabled']").text.eql? 'No'
+      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").has_css?("[data-test-id='user-enabled']", exact_text: 'No')
     end
 
     def update_success?(message)

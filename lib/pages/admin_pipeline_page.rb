@@ -72,6 +72,7 @@ module Pages
     def delete_pipeline(pipeline)
       page.find("[data-test-id='delete-pipeline-#{pipeline}']").click
       button_delete.click
+      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
     end
 
     def move_pipeline(pipeline, _source_group, destination_group)
@@ -100,6 +101,26 @@ module Pages
       group_names
     end
 
+    def assert_group_has_pipeline(group, pipeline)
+      page.find("[data-test-id='pipeline-group-#{group.downcase}']").assert_selector("[data-test-id='pipeline-name-#{pipeline}']")
+    end
+
+    def assert_group_does_not_have_pipeline(group, pipeline)
+      page.find("[data-test-id='pipeline-group-#{group.downcase}']").assert_no_selector("[data-test-id='pipeline-name-#{pipeline}']")
+    end
+
+    def assert_pipeline_group_visible(group)
+      page.assert_selector("[data-test-id='pipeline-group-name-#{group}']")
+    end
+
+    def assert_pipeline_group_not_visible(group)
+      page.assert_no_selector("[data-test-id='pipeline-group-name-#{group}']")
+    end
+
+    def assert_group_does_not_have_user(user)
+      page.assert_no_selector('[data-test-id="user-name"]') { |element| element.value == user }
+    end
+
     def get_pipelines_from(group)
       pipelines = []
       page.find("[data-test-id='pipeline-group-#{group.downcase}']").all("[data-test-id^='pipeline-name']").each do |pipeline|
@@ -115,11 +136,13 @@ module Pages
     def delete_group(group)
       page.find("[data-test-id='delete-pipeline-group-#{group.downcase}']").click
       button_delete.click
+      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
     end
 
     def delete_pipeline_from_group(pipeline)
       page.find("[data-test-id='delete-pipeline-#{pipeline.downcase}']").click
       button_delete.click
+      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
     end
 
     def verify_group_has_pipeline(group, pipeline)

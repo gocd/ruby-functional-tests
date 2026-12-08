@@ -61,16 +61,15 @@ step 'Verify error message <message> - Already On New Pipeline Group Popup' do |
 end
 
 step 'Verify groups <groups> are visible - on Admin Pipelines tab' do |groups|
-  group_names = admin_pipeline_page.all_pipeline_groups
   groups.split(',').each do |group|
-    assert_includes group_names, group.downcase
+    admin_pipeline_page.assert_pipeline_group_visible(group.downcase)
   end
 end
 
 step 'Verify <group> has pipelines <pipelines>' do |group, pipelines|
-  pipelines_from_groups = admin_pipeline_page.get_pipelines_from(group)
-  p                     = pipelines.split(',').map {|pipeline| scenario_state.get(pipeline.strip).nil? ? pipeline.strip : scenario_state.get(pipeline)}
-  assert_equal (p & pipelines_from_groups), p
+  pipelines.split(',').map(&:strip).each do |pipeline|
+    admin_pipeline_page.assert_group_has_pipeline(group, scenario_state.get(pipeline) || pipeline)
+  end
 end
 
 step 'Verify delete link is disabled for <group>' do |group|
@@ -82,9 +81,8 @@ step 'Delete group <group>' do |group|
 end
 
 step 'Verify groups <groups> are not visible - on Admin Pipelines tab' do |groups|
-  group_names = admin_pipeline_page.all_pipeline_groups
   groups.split(',').each do |group|
-    assert_not_includes group_names, group
+    admin_pipeline_page.assert_pipeline_group_not_visible(group.downcase)
   end
 end
 
@@ -135,14 +133,8 @@ step 'Verify cannot delete <pipelines>' do |pipelines|
 end
 
 step 'Verify <group> does not have pipelines <pipelines>' do |group, pipelines|
-  pipelines_from_groups = admin_pipeline_page.get_pipelines_from(group)
-  pipeline_names        = []
-  pipelines.split(',').each do |pipeline|
-    ppl            = scenario_state.get(pipeline) || pipeline
-    pipeline_names = pipeline_names.push(ppl)
-  end
-  pipeline_names.each do |pipeline|
-    assert_not_includes pipelines_from_groups, pipeline
+  pipelines.split(',').map(&:strip).each do |pipeline|
+    admin_pipeline_page.assert_group_does_not_have_pipeline(group, scenario_state.get(pipeline) || pipeline)
   end
 end
 
@@ -197,8 +189,7 @@ step 'Verify pipeline group <group> has role <role> with <permission> permission
 end
 
 step 'Verify pipeline group <group> does not have user <user>' do |_group, user|
-  users = admin_pipeline_page.users_in_group
-  assert_not_includes users, user
+  admin_pipeline_page.assert_group_does_not_have_user(user)
 end
 
 step 'Verify pipeline group <group> does not have role <role>' do |_group, role|

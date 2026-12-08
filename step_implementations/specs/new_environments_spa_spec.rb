@@ -58,7 +58,7 @@ end
 
 step 'Verify pipeline <pipelines> not associated to environment <env>' do |pipelines, env|
   pipelines.split(',').collect(&:strip).each do |pipeline|
-    assert_false new_environments_page.has_pipeline(pipeline, actual_name(env))
+    assert_true new_environments_page.has_no_pipeline(pipeline, actual_name(env))
   end
 end
 

@@ -24,8 +24,6 @@ module Pages
     element :confirm_delete, "button[data-test-id='button-delete']"
     element :press_ok, "button[data-test-id='button-ok']"
     element :add_package_repo_button, "div[data-test-id='pageActions'] button"
-    element :edit_package_repo_button, "button[data-test-id='package-repo-edit']"
-    element :clone_package_repo_button, "button[data-test-id='package-repo-edit']"
     element :name_field, "input[data-test-id='form-field-input-name']"
     element :package_repo_url, "input[data-test-id='input-for-Repository URL']"
     element :package_repo_username, "input[data-test-id='input-for-UserName']"
@@ -46,14 +44,6 @@ module Pages
       selected_header = find_collapsible_header(repo_name)
       if selected_header.find(:xpath, '..')['data-test-element-state'] == "collapsed"
         selected_header.click
-      end
-    end
-
-    def edit_package_repo(repo_name)
-      selected_header = find_collapsible_header(repo_name)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='package-repo-edit']").click
       end
     end
 
@@ -149,12 +139,12 @@ module Pages
 
     def find_collapsible_header(name)
       page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("span[data-test-id='key-value-value-name']").text === name}
+          .find {|widget| widget.find("span[data-test-id='key-value-value-name']", text: name, exact_text: true)}
     end
 
     def find_collapsible_body(name)
       panel = page.all("div[data-test-id='package-repository-panel']")
-                  .find {|widget| widget.find("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']").text === name}
+                  .find {|widget| widget.find("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']", text: name, exact_text: true)}
       panel.find("div[data-test-id='collapse-body']")
     end
 

@@ -34,6 +34,9 @@ module Pages
 
     element :save_job, "button[data-test-id='save-job']"
 
+    # Moving between pipeline/stage/job settings only changes the URL fragment, so wait for the stage-level tabs to render
+    load_validation { load_check(page.has_selector?('ul[class^="index__tabs__"] a', text: 'PERMISSIONS', wait: 10)) }
+
     def job_resources(job)
       page.find('td a', text: job).ancestor('tr').find('td:nth-child(2)').text
     end
@@ -43,7 +46,8 @@ module Pages
     end
 
     def open_job(job)
-      page.find('td a', text: job).click
+      page.find('td a', exact_text: job).click
+      wait_for_tab('JOB SETTINGS')
     end
 
     def delete_job(job)

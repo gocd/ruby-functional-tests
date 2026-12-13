@@ -131,9 +131,8 @@ module Pages
     end
 
     def select_stage(stage)
-      page.all('div[data-test-id="stages-container"] a')
-          .find {|element| element.text === stage}
-          .click
+      page.find('div[data-test-id="stages-container"] a', exact_text: stage).click
+      wait_for_tab('PERMISSIONS')
     end
 
     def has_template?(template)

@@ -28,6 +28,35 @@ module Pages
     def on_tab(tab_name)
       # need to differentiate materials tab link from materials spa link
       page.find('ul[class^="index__tabs__"] a', text: tab_name.upcase, wait: 5).click
+      # Tabs are client-side routes (the snake_cased tab name), so wait for the route to actually change, unless leaving
+      # the current tab first needs unsaved changes to be confirmed or discarded
+      route = %r{/#{tab_name.downcase.scan(/[a-z0-9]+/).join('_')}\z}
+      page.document.synchronize(10) do
+        next if page.current_url =~ route
+        next if page.has_selector?('button[data-test-id="primary-action-button"]', wait: 0)
+
+        raise Capybara::ExpectationNotMet, "Expected to switch to the #{tab_name} tab, but still at #{page.current_url}"
+      end
+    end
+
+    # Pipeline, stage and job settings share one page; navigating between them only re-routes, so wait for the
+    # destination's tabs (e.g. 'PERMISSIONS' only exists for a stage, 'JOB SETTINGS' for a job)
+    def wait_for_tab(tab_text)
+      page.assert_selector('ul[class^="index__tabs__"] a', text: tab_text, wait: 10)
+    end
+
+    def confirm_discard_changes
+      confirm_change.click
+      page.assert_no_selector('button[data-test-id="primary-action-button"]')
+    end
+
+    # Saving clears the previous result indicator in the save button, then shows a success or failure one when done.
+    # (The button itself can remain showing as in progress after a client-side validation failure, as nothing redraws it.)
+    def save_changes
+      global_save.click
+      wait_for_redraw
+      page.assert_selector('button[data-test-id="save"] [data-test-id="update-successful"], ' \
+                           'button[data-test-id="save"] [data-test-id="update-failure"]', wait: 30)
     end
 
     def add_env_variable(variable_name, variable_value)

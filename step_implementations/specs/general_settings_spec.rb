@@ -27,7 +27,7 @@ step 'Save task changes' do
 end
 
 step 'Save Changes' do
-  general_settings_page.global_save.click
+  general_settings_page.save_changes
 end
 
 step 'Reset Changes' do
@@ -70,5 +70,5 @@ step 'Add more parameter' do
 end
 
 step 'Confirm discard changes' do
-  general_settings_page.confirm_change.click
+  general_settings_page.confirm_discard_changes
 end

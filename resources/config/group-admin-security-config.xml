@@ -184,6 +184,27 @@
 	  	</stage>
 	  </pipeline>
   </pipelines>
+  <pipelines group="group5">
+  <authorization>
+	   <admins>
+	     <role>group1AdminRole</role>
+	   </admins>
+	 </authorization>
+	 <pipeline name="pipeline6">
+		<materials>
+			<git url="material-for-pipeline6" dest="git-folder" autoUpdate="false"/>
+        </materials>
+         <stage name="first">
+        	<jobs>
+            	<job name="defaultJob">
+                    <tasks>
+                        <exec command="ls"/>
+                    </tasks>
+                 </job>
+            </jobs>
+	  	</stage>
+	  </pipeline>
+  </pipelines>
     <pipelines group="groupWithStageSecurity">
 	 <authorization>
 	   <admins>

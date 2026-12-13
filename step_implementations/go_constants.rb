@@ -43,8 +43,13 @@ class GoConstants
   HELIXTEAMHUB_USERNAME = ENV['HELIXTEAMHUB_USERNAME'] || 'username'
   HELIXTEAMHUB_PASSWORD = ENV['HELIXTEAMHUB_PASSWORD'] || 'password%^'
 
-  AGENT_SYSTEM_PROPERTIES = %w[
+  # For the agent bootstrapper JVM (the process managed by the Tanuki wrapper / container entrypoint)
+  AGENT_BOOTSTRAPPER_SYSTEM_PROPERTIES = %w[
     -Dgo.gauge.agent=true
+  ].freeze
+
+  # For the agent JVM itself, which is forked by the bootstrapper and does not inherit the bootstrapper's properties
+  AGENT_SYSTEM_PROPERTIES = %w[
     -Dgo.agent.status.api.enabled=false
     -Dagent.get.work.delay=500
     -Dagent.get.work.interval=500

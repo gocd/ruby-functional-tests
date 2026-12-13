@@ -30,7 +30,7 @@ module Context
       rm_rf(dir)
       mkdir_p dir
       cp_r "#{GoConstants::AGENT_DIR}/.", "#{dir}/"
-      prepare_wrapper_conf(dir.to_s, GoConstants::AGENT_SYSTEM_PROPERTIES)
+      prepare_wrapper_conf(dir.to_s, GoConstants::AGENT_BOOTSTRAPPER_SYSTEM_PROPERTIES, GoConstants::AGENT_SYSTEM_PROPERTIES)
       Bundler.with_original_env do
         process = ChildProcess.build(START_COMMAND, 'start', '-serverUrl', "http://127.0.0.1:#{GoConstants::SERVER_PORT}/go")
         process.detach = true
@@ -40,11 +40,17 @@ module Context
       end
     end
 
-    def prepare_wrapper_conf(agent_loc, properties)
+    def prepare_wrapper_conf(agent_loc, bootstrapper_properties, agent_properties)
       File.open("#{agent_loc}/wrapper-config/wrapper-properties.conf", 'w') do |file|
-        properties.each_with_index{|item, index|
+        # The wrapper starts the bootstrapper JVM with these...
+        bootstrapper_properties.each_with_index{|item, index|
           file.puts("wrapper.java.additional.#{index.to_i + 100}=#{item}")
         }
+        # ...whereas the agent runs in a separate JVM forked by the bootstrapper, which only receives AGENT_STARTUP_ARGS.
+        # Append to (rather than replace) the defaults, via an intermediate set.default variable, since Tanuki duplicates
+        # appended values when a variable references itself directly.
+        file.puts("set.default.AGENT_STARTUP_ARGS_INTERNAL=%AGENT_STARTUP_ARGS% #{agent_properties.join(' ')}")
+        file.puts('set.AGENT_STARTUP_ARGS=%AGENT_STARTUP_ARGS_INTERNAL%')
       end
     end
 
@@ -93,7 +99,8 @@ module Context
       sh %(docker run -d \
         --name agent_#{identifier} \
         -v #{GoConstants::TEMP_DIR}:/materials \
-        -e GO_AGENT_SYSTEM_PROPERTIES='#{GoConstants::AGENT_SYSTEM_PROPERTIES.join(" ")}' \
+        -e AGENT_BOOTSTRAPPER_JVM_ARGS='#{GoConstants::AGENT_BOOTSTRAPPER_SYSTEM_PROPERTIES.join(" ")}' \
+        -e GOCD_AGENT_JVM_OPTS='#{GoConstants::AGENT_SYSTEM_PROPERTIES.join(" ")}' \
         -e GO_SERVER_URL=http://$(#{find_server_docker_ip}):#{GoConstants::SERVER_PORT}/go \
         -e AGENT_AUTO_REGISTER_KEY='functional-tests' \
         #{manifest.image =~ /dind/ ? '--privileged' : ''} \

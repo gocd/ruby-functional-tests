@@ -98,8 +98,9 @@ identifiers.each do |package, process_argument|
         if OS.windows?
           sh("TASKKILL /PID #{process.pid}")
         else
-          sh("kill -3 #{process.pid}") # Dump threads
-          sh("kill -2 #{process.pid}")
+          # The process may already be gone: SIGQUIT only dumps threads for JVMs, it terminates Gauge (Go) and its Ruby runner
+          sh("kill -3 #{process.pid}") { |_ok, _status| } # Dump threads
+          sh("kill -2 #{process.pid}") { |_ok, _status| }
         end
 
         sleep 2
@@ -108,7 +109,7 @@ identifiers.each do |package, process_argument|
           if OS.windows?
             sh("TASKKILL /PID /F #{process.pid}")
           else
-            sh("kill -9 #{process.pid}")
+            sh("kill -9 #{process.pid}") { |_ok, _status| }
           end
         end
       end

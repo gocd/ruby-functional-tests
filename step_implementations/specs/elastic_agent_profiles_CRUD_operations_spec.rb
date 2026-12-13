@@ -80,7 +80,7 @@ end
 
 step 'Elastic agent profile save should fail with message <failure_message>' do |failure_message|
   elastic_profiles_page.save_elastic_agent_profile
-  assert_true elastic_profiles_page.has_css?('span', text: failure_message)
+  elastic_profiles_page.assert_save_failed_with(failure_message)
 end
 
 step 'Verify <field> is <value> for elastic agent profile <elastic_agent_profile> - Using elastic agent profile API' do |field, value, elastic_agent_profile|

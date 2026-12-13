@@ -46,12 +46,21 @@ module Pages
     element :k8s_config_properties, "#properties"
     element :error_flash_message, "div[data-test-id='flash-message-alert']"
 
+    LIST_WAIT = 15 # the profile list is re-fetched and re-rendered after each save, which can be slow on a busy host
+
     def save_cluster_profile
       save_cluster_profile_btn.click
+      wait_for_form_save("[data-test-id='cluster-profile-save-btn']")
     end
 
     def save_cluster_profile_and_exit
       save_and_exit_btn.click
+      wait_for_form_save("[data-test-id='save-cluster-profile']")
+    end
+
+    def save_elastic_agent_profile_and_wait
+      save_elastic_agent_profile
+      wait_for_form_save("[data-test-id='finish']")
     end
 
     def save_elastic_agent_profile
@@ -60,10 +69,16 @@ module Pages
 
     def save_elastic_agent_profile_modal
       modal_ok_btn.click
+      wait_for_form_save("[data-test-id='button-ok']")
     end
 
     def click_confirm_delete
       confirm_delete.click
+      wait_for_form_save("button[data-test-id='button-delete']")
+    end
+
+    def assert_save_failed_with(message)
+      page.assert_selector('span', text: message, wait: 30)
     end
 
     def add_elastic_agent_profile(cluster_profile_id)
@@ -106,34 +121,43 @@ module Pages
       elastic_agent_profile_header(cluster_id, elastic_agent_profile_id).find("button[data-test-id='delete-elastic-profile']").click
     end
 
+    # Uses self-contained queries rather than holding on to the panel, as it is re-rendered whenever the list is refreshed
     def expand_cluster_profile_header(cluster_profile_id)
-      cluster_panel = cluster_profile_header(cluster_profile_id)
-      cluster_panel.find("[data-test-id='plugin-icon']").click if cluster_panel[:'data-test-element-state'].eql? "collapsed"
+      panel = cluster_profile_panel_xpath(cluster_profile_id)
+      page.assert_selector(:xpath, panel, wait: LIST_WAIT)
+      collapsed = "#{panel}[@data-test-element-state='collapsed']"
+      page.find(:xpath, "#{collapsed}//*[@data-test-id='plugin-icon']").click if page.has_selector?(:xpath, collapsed, wait: 0)
+      page.assert_selector(:xpath, "#{panel}[@data-test-element-state='expanded']", wait: LIST_WAIT)
     end
 
     def cluster_profiles_exists?(cluster_profile)
-      page.has_css?("[data-test-id='cluster-profile-list']", text: cluster_profile)
+      page.has_selector?(:xpath, cluster_profile_panel_xpath(cluster_profile), wait: LIST_WAIT)
     end
 
     def elastic_agent_profile_exist?(elastic_agent_profile_id)
-      page.has_css?("div[data-test-id='elastic-profile-id']", text: elastic_agent_profile_id)
+      page.has_selector?("div[data-test-id='elastic-profile-id']", exact_text: elastic_agent_profile_id, wait: LIST_WAIT)
     end
 
     def banner_message
       error_flash_message(wait: 20).text
     end
 
-    def error_message
-      error_flash_message.text
+    def assert_error_message_includes(message)
+      error_flash_message.assert_text(message)
     end
 
     def cluster_profile_header(cluster_profile_id)
-      page.find("div[data-test-id='cluster-profile-name']", text: cluster_profile_id).ancestor("div[data-test-id='cluster-profile-panel']")
+      page.find(:xpath, cluster_profile_panel_xpath(cluster_profile_id), wait: LIST_WAIT)
     end
 
     def elastic_agent_profile_header(cluster_profile_id, elastic_agent_profile_id)
-      elastic_profile = cluster_profile_header(cluster_profile_id).find("div[data-test-id='elastic-profile-list']").find("div[data-test-id='elastic-profile-id']", text: elastic_agent_profile_id)
-      elastic_profile.ancestor("[data-test-id='elastic-profile-header']")
+      page.find(:xpath, "#{cluster_profile_panel_xpath(cluster_profile_id)}//*[@data-test-id='elastic-profile-header']" \
+                        "[.//div[@data-test-id='elastic-profile-id'][normalize-space(.)='#{elastic_agent_profile_id}']]", wait: LIST_WAIT)
+    end
+
+    # A single query matching the panel by its exact name, so Capybara can simply re-run it if the panel is re-rendered
+    def cluster_profile_panel_xpath(cluster_profile_id)
+      "//div[@data-test-id='cluster-profile-panel'][.//div[@data-test-id='cluster-profile-name'][normalize-space(.)='#{cluster_profile_id}']]"
     end
 
     def click_previous_button_on_wizard

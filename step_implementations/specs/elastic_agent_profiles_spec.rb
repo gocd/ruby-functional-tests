@@ -36,6 +36,7 @@ end
 
 step 'Save the elastic agent profile' do
   elastic_agents_profiles_page.finish_btn.click
+  elastic_agents_profiles_page.wait_for_form_save("[data-test-id='finish']")
 end
 
 step 'Verify profile <profile_name> listed' do |profile_name|

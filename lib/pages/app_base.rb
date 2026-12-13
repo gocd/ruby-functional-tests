@@ -30,6 +30,17 @@ module Pages
       [false, "#{self.class.name} not loaded; browser is at #{page.current_url} (title: #{page.title.inspect})"]
     end
 
+    # Saving a form goes via the server, which can be slow on a busy CI host. Wait until it has responded: the form has
+    # closed (saved), or an error is shown.
+    def wait_for_form_save(submit_button_selector, timeout: 30)
+      page.document.synchronize(timeout) do
+        next if page.has_no_selector?(submit_button_selector, wait: 0)
+        next if page.has_selector?("div[data-test-id='flash-message-alert']", wait: 0)
+
+        raise Capybara::ExpectationNotMet, "Form submitted with #{submit_button_selector} neither closed nor showed an error"
+      end
+    end
+
     def resize
       page.driver.browser.manage.window.resize_to(1240, 1024)
     end

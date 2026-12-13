@@ -83,7 +83,7 @@ step 'Set docker image as <image>' do |image|
 end
 
 step 'Save elastic agent profile' do
-  elastic_profiles_page.save_elastic_agent_profile
+  elastic_profiles_page.save_elastic_agent_profile_and_wait
 end
 
 step 'Edit cluster profile <cluster_profile_id>' do |cluster_profile_id|
@@ -132,5 +132,5 @@ step 'Select Configuration properties for kubernetes cluster' do |_tmp|
 end
 
 step 'Verify error message for create cluster profile <err>' do |err|
-	assert_includes elastic_profiles_page.error_message, err
+  elastic_profiles_page.assert_error_message_includes(err)
 end

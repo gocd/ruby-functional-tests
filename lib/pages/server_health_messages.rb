@@ -54,23 +54,23 @@ module Pages
     end
 
     def wait_till_error_popup_appears
-      page.has_css?("[data-test-id='server-health-messages-count']", wait: 150)
+      has_message_notifier?(wait: 150)
     end
 
     def verify_there_are_no_warnings
-      unless page.has_no_css?("[data-test-id='server-health-messages-count']", wait: 10)
+      unless has_no_message_notifier?(wait: 10)
         assert_not_includes message_notifier.text, 'warning'
       end
     end
 
     def verify_there_are_no_errors
-      unless page.has_no_css?("[data-test-id='server-health-messages-count']", wait: 10)
+      unless has_no_message_notifier?(wait: 10)
         assert_not_includes message_notifier.text, 'error'
       end
     end
 
     def verify_there_are_no_errors_and_warnings
-      unless page.has_no_css?("[data-test-id='server-health-messages-count']", wait: 10)
+      unless has_no_message_notifier?(wait: 10)
         assert_not_includes message_notifier.text, 'warning'
         assert_not_includes message_notifier.text, 'error'
       end

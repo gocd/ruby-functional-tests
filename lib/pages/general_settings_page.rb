@@ -66,7 +66,7 @@ module Pages
     end
 
     def verify_reset_button_exist?
-      page.has_css?('button[data-test-id="cancel"]')
+      has_global_cancel?
     end
 
     def unpause_pipeline

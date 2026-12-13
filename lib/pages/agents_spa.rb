@@ -43,7 +43,7 @@ module Pages
     end
 
     def select_agent_with_status(status)
-      page.find("[data-test-id='table']").all('td', text: status).first.ancestor("[data-test-id='table-row']").find('input[type="checkbox"]').set(true)
+      agents_table.all('td', text: status).first.ancestor("[data-test-id='table-row']").find('input[type="checkbox"]').set(true)
     end
 
     def listed_agents_count

@@ -120,7 +120,7 @@ module Pages
     end
 
     def banner_message
-      page.find("div[data-test-id='flash-message-alert']", wait: 20).text
+      error_flash_message(wait: 20).text
     end
 
     def error_message

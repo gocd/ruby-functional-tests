@@ -23,9 +23,9 @@ module Pages
     element :confirm_delete, "button[data-test-id='button-delete']"
 
     def verify_config_repo(repo, pipeline)
-      assert_true(page.find('[data-test-id="config-repo-header"]', text: repo, exact_text: true).text.eql?(repo))
-      page.find('[data-test-id="config-repo-header"]', text: repo, exact_text: true).click
-      assert_true(page.find('[data-test-id="config-repo-header"]', text: repo, exact_text: true).ancestor('[data-test-id="config-repo-details-panel"]').find("[data-test-id^='pipeline_#{pipeline.underscore}']").text.include?(pipeline))
+      assert_true(header_config_repo(text: repo, exact_text: true).text.eql?(repo))
+      header_config_repo(text: repo, exact_text: true).click
+      assert_true(header_config_repo(text: repo, exact_text: true).ancestor('[data-test-id="config-repo-details-panel"]').find("[data-test-id^='pipeline_#{pipeline.underscore}']").text.include?(pipeline))
 
     end
 

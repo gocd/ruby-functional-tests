@@ -72,7 +72,7 @@ module Pages
     def delete_pipeline(pipeline)
       page.find("[data-test-id='delete-pipeline-#{pipeline}']").click
       button_delete.click
-      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
+      wait_until_button_delete_invisible(wait: 10) # wait for the delete request to complete
     end
 
     def move_pipeline(pipeline, _source_group, destination_group)
@@ -136,13 +136,13 @@ module Pages
     def delete_group(group)
       page.find("[data-test-id='delete-pipeline-group-#{group.downcase}']").click
       button_delete.click
-      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
+      wait_until_button_delete_invisible(wait: 10) # wait for the delete request to complete
     end
 
     def delete_pipeline_from_group(pipeline)
       page.find("[data-test-id='delete-pipeline-#{pipeline.downcase}']").click
       button_delete.click
-      page.assert_no_selector("[data-test-id='button-delete']", wait: 10) # wait for the delete request to complete
+      wait_until_button_delete_invisible(wait: 10) # wait for the delete request to complete
     end
 
     def verify_group_has_pipeline(group, pipeline)
@@ -187,7 +187,7 @@ module Pages
 
     def pipeline_moved_to_group_list(pipeline)
       page.find("[data-test-id='move-pipeline-#{pipeline.downcase}']").click
-      groups = page.find("[data-test-id='move-pipeline-group-selection']").all('option').collect(&:text)
+      groups = pipeline_group_selection.all('option').collect(&:text)
       page.all("button").select { |btn| btn['class'].include? 'overlay-close' }.first.click
       groups
     end

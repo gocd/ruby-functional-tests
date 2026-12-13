@@ -108,11 +108,11 @@ module Pages
     end
 
     def click_label(label)
-      page.find('div[data-test-id="matching-instances-results"]').find('h5', text: label).click
+      pipeline_instance_list.find('h5', text: label).click
     end
 
     def label_exists?(label)
-      page.find('div[data-test-id="matching-instances-results"]').has_selector?('h5', text: label)
+      pipeline_instance_list.has_selector?('h5', text: label)
     end
 
     def number_of_materials?(count)

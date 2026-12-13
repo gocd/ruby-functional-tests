@@ -41,7 +41,7 @@ module Pages
     end
 
     def click_add_new_template
-      page.find("[data-test-id='create-new-template']").click
+      create_new_template.click
     end
 
     def extractable_pipelines

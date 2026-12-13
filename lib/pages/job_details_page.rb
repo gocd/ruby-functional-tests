@@ -64,12 +64,12 @@ module Pages
 
     def rerun_button_is_enabled?
       wait_till_event_occurs_or_bomb 60, "RERUN SELECTED button is disabled" do
-        break if page.has_selector?("button[value='RERUN']")
+        break if has_rerun_selected?
       end
     end
 
     def rerun_button_is_disabled?
-      page.has_selector?("button[value='RERUN']")
+      has_rerun_selected?
     end
 
     def job_has_status?(job,result)

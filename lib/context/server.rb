@@ -108,9 +108,16 @@ module Context
       false
     end
 
+    # Only the health API reliably indicates the server has fully started (e.g. DB migrations done). Other pages can
+    # respond (404s, redirects) as soon as Jetty is up, well before the server is usable.
     def server_running_successfully?
-      ping_server.status < 500
-    rescue
+      response = Helpers::HTTP.quiet.get("#{GoConstants::SERVER_BASE_URL}/api/v1/health", nil, { accept: 'application/vnd.go.cd.v1+json' }) do |req|
+        req.options.timeout = 10
+      end
+      p "Server health check returned #{response.status}: #{response.body.to_s.strip[0, 100]}" unless response.status == 200
+      response.status == 200
+    rescue => e
+      STDERR.puts "#{Time.now} Server health check failed: #{e}"
       false
     end
 

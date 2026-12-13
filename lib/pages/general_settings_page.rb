@@ -50,13 +50,12 @@ module Pages
       page.assert_no_selector('button[data-test-id="primary-action-button"]')
     end
 
-    # Saving clears the previous result indicator in the save button, then shows a success or failure one when done.
-    # (The button itself can remain showing as in progress after a client-side validation failure, as nothing redraws it.)
+    # Saving clears the previous result indicator in the save button, then shows a success or failure one when done
     def save_changes
       global_save.click
       wait_for_redraw
-      page.assert_selector('button[data-test-id="save"] [data-test-id="update-successful"], ' \
-                           'button[data-test-id="save"] [data-test-id="update-failure"]', wait: 30)
+      page.assert_selector('button[data-test-id="save"]:not([disabled]) [data-test-id="update-successful"], ' \
+                           'button[data-test-id="save"]:not([disabled]) [data-test-id="update-failure"]', wait: 30)
     end
 
     def add_env_variable(variable_name, variable_value)

@@ -35,7 +35,7 @@ step 'Verify config repo with name <repo> has pipeline with name <pipeline>' do 
 end
 
 step 'Wait for config repo changes to sync' do
-  sleep 12
+  basic_configuration.wait_for_config_repos_to_sync
 end
 
 step 'Add pipelines <pipelines> to config repo environment <environment>' do |pipelines, environment|

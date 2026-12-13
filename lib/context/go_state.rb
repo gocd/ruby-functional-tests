@@ -60,13 +60,15 @@ module Context
 
     end
 
+    # Diagnostics only: agents and the server keep writing while we copy (files can vanish mid-copy), so capture what we
+    # can rather than failing the scenario.
     def capture_all(path)
       mkdir_p path
-      capture_logs(path)
-      capture_agents(path)
-      capture_healthstate(path)
-      capture_cruise_config(path)
-      capture_database(path)
+      %i[capture_logs capture_agents capture_healthstate capture_cruise_config capture_database].each do |capture|
+        send(capture, path)
+      rescue StandardError => e
+        p "Ignoring failure in #{capture} for #{path}: #{e.inspect}"
+      end
     end
 
     private

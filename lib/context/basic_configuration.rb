@@ -14,6 +14,8 @@
 # limitations under the License.
 ##########################################################################
 
+require 'shellwords'
+
 module Context
   class BasicConfiguration
     attr_accessor :config_dom
@@ -23,7 +25,55 @@ module Context
       replace_pipeline_names
       load_dom(config_dom)
       scenario_state.put 'security_enabled', false
-      sleep 5 # wait for config reload :-(
+      wait_for_dashboard_to_reflect_config
+    end
+
+    # Saving config is synchronous, but the dashboard cache is rebuilt in the background afterwards. Pipelines get fresh
+    # random names on each load, so seeing any of them on the dashboard means the rebuild has happened. Don't fail if they
+    # never appear (e.g. a user's saved dashboard view filters them out); that only costs the timeout.
+    def wait_for_dashboard_to_reflect_config(timeout = 10)
+      names = config_dom.xpath('//cruise/pipelines/pipeline/@name').map(&:value)
+      return if names.empty?
+
+      deadline = Time.now + timeout
+      until Time.now > deadline
+        return if (dashboard_pipeline_names & names).any?
+        sleep 0.2
+      end
+      p "Dashboard did not show any newly configured pipeline within #{timeout}s (last error: #{@dashboard_error.inspect}); continuing anyway"
+    end
+
+    # Config repos in these tests are local git repos, so we know exactly which revision the server should have parsed
+    # (successfully or not) once it has caught up.
+    def wait_for_config_repos_to_sync(timeout = 60)
+      pending = nil
+      deadline = Time.now + timeout
+      until Time.now > deadline
+        pending = config_repos_not_synced
+        return if pending.empty?
+        sleep 0.5
+      end
+      raise "Config repos not synced to local HEAD within #{timeout}s: #{pending.join(', ')}"
+    end
+
+    def config_repos_not_synced
+      response = Helpers::HTTP.raising.get(http_url('/api/internal/config_repos'), nil, { accept: 'application/vnd.go.cd.v4+json' }.merge(admin_header))
+      JSON.parse(response.body).dig('_embedded', 'config_repos').filter_map do |repo|
+        url = repo.dig('material', 'attributes', 'url')
+        next unless url && Dir.exist?(url)
+        head = `git -C #{Shellwords.escape(url)} rev-parse HEAD`.strip
+        parsed = repo.dig('parse_info', 'latest_parsed_modification', 'revision')
+        "#{repo['id']} (parsed #{parsed.inspect}, HEAD #{head})" if repo['material_update_in_progress'] || parsed != head
+      end
+    end
+
+    def dashboard_pipeline_names
+      @dashboard_error = nil
+      response = Helpers::HTTP.raising.get(http_url('/api/dashboard'), nil, { accept: 'application/vnd.go.cd+json' }.merge(admin_header))
+      JSON.parse(response.body).dig('_embedded', 'pipelines')&.map { |pipeline| pipeline['name'] } || []
+    rescue StandardError => e
+      @dashboard_error = e
+      []
     end
 
     def header

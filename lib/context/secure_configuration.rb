@@ -35,7 +35,7 @@ module Context
       load_dom(config_dom)
       scenario_state.put 'security_enabled', true
       scenario_state.put 'current_user', 'admin'
-      sleep 5 # wait for config reload :-(
+      wait_for_dashboard_to_reflect_config
     end
   end
 end

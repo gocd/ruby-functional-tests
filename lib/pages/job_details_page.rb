@@ -29,7 +29,7 @@ module Pages
     element :artifact_content, 'pre'
 
 
-    load_validation { has_tabs? }
+    load_validation { load_check(has_tabs?) }
 
     def on_tab(type)
       tabs.find('a', text: type).click

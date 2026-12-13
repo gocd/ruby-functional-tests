@@ -37,7 +37,7 @@ module Pages
 
     def verify_selected_group_is(group)
       page.find('.selected').all('.modifiable_group_link').each do |link|
-        assert_equal group, link.text, "Expected group #{group} to be selected, but actual selected is #{link.text}"
+        link.assert_text(group, exact: true)
       end
     end
 

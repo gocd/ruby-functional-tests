@@ -42,7 +42,7 @@ step 'Perform check connection' do |_i|
 end
 
 step 'Verify flash message <message>' do |message|
-  assert_includes authorization_config_page.flash_message.text, message
+  authorization_config_page.flash_message.assert_text(message)
 end
 
 step 'Verify if auth config <auth_config_id> is added' do |auth_config_id|
@@ -97,5 +97,5 @@ step 'Set User Search Filter as <sf>' do |sf|
 end
 
 step 'Verify error message on auth config spa <msg>' do |msg|
-  assert_equal msg, authorization_config_page.error_message.text
+  authorization_config_page.error_message.assert_text(msg, exact: true)
 end

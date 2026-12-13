@@ -45,7 +45,7 @@ step 'Save artifact store' do |i|
 end
 
 step 'Verify flash message for artifact <message>' do |message|
-  assert_includes artifacts_store_page.flash_message.text, message
+  artifacts_store_page.flash_message.assert_text(message)
 end
 
 step 'Verify if artifact store <artifact_store_id> is present' do |artifact_store_id|
@@ -77,5 +77,5 @@ step 'Confirm delete artifact store' do |_i|
 end
 
 step 'Verify error message on artifact store spa <msg>' do |msg|
-  assert_equal msg, artifacts_store_page.error_message.text
+  artifacts_store_page.error_message.assert_text(msg, exact: true)
 end

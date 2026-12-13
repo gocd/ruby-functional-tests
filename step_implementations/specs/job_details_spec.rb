@@ -80,7 +80,7 @@ step 'Verify job <job> has state <state> and result <status>' do |job, state, st
 end
 
 step 'Verify breadcrumb contains stage run <stage>' do |stage|
-  assert_equal stage, job_details_page.breadcrumb_stage.text
+  job_details_page.breadcrumb_stage.assert_text(stage, exact: true)
 end
 
 step 'Verify displaying job <value>' do |value|
@@ -104,11 +104,11 @@ step 'Set run instance count to <count> for job <job> in pipeline <pipeline>' do
 end
 
 step 'Verify breadcrumb contains pipeline <pipeline>' do |pipeline|
-  assert_equal scenario_state.get(pipeline), job_details_page.breadcrumb_pipeline.text
+  job_details_page.breadcrumb_pipeline.assert_text(scenario_state.get(pipeline), exact: true)
 end
 
 step 'Verify breadcrumb contains pipeline label <label>' do |label|
-  assert_equal label, job_details_page.breadcrumb_pipeline_label.text
+  job_details_page.breadcrumb_pipeline_label.assert_text(label, exact: true)
 end
 
 step 'Verify breadcrumb contains link to pipeline <pipeline> settings page' do |pipeline|

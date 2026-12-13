@@ -24,7 +24,7 @@ module Pages
     element :email_on_success_checkbox, '[data-test-id="form-field-input-send-email-on-backup-success"]'
     element :email_on_failure_checkbox, '[data-test-id="form-field-input-send-email-on-backup-failure"]'
 
-    load_validation { has_btn_perform_backup? }
+    load_validation { load_check(has_btn_perform_backup?) }
 
     def perform_backup
       page.find('button', text: 'Perform Backup').click(wait: 10)

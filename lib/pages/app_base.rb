@@ -23,6 +23,13 @@ module Pages
     include Helpers::GeneralHelper
     include Helpers::GoUrlHelper
 
+    # Wrap a load_validation result so that failures report where the browser actually ended up
+    def load_check(passed)
+      return true if passed
+
+      [false, "#{self.class.name} not loaded; browser is at #{page.current_url} (title: #{page.title.inspect})"]
+    end
+
     def resize
       page.driver.browser.manage.window.resize_to(1240, 1024)
     end

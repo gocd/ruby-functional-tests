@@ -22,7 +22,7 @@ module Pages
     element :in_progress_subsystems, 'div[data-test-id="in-progress-subsystems"]'
     element :flash_message, "div[data-test-id='flash-message-success']"
 
-    load_validation { has_maintenance_mode_switch? }
+    load_validation { load_check(has_maintenance_mode_switch?) }
 
     def maintenance_complete?
       page.has_css?('div', text: 'GoCD Server has no running subsystems.')

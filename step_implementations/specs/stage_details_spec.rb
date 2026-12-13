@@ -128,7 +128,7 @@ step 'Verify jobs shows <status> open with jobs <jobs>' do |status,jobs|
 end
 
 step 'Verify stage bar is displaying run <run>' do |run|
-  assert_equal run, stage_details_page.stage_bar_run.text
+  stage_details_page.stage_bar_run.assert_text(run, exact: true)
 end
 
 step 'Verify stage history has <runs>' do |runs|
@@ -139,15 +139,15 @@ step 'Verify stage history has <runs>' do |runs|
 end
 
 step 'Verify stage bar triggered by shows <user>' do |user|
-  assert_equal user, stage_details_page.stage_triggered_user.text
+  stage_details_page.stage_triggered_user.assert_text(user, exact: true)
 end
 
 step 'Verify stage bar cancelled by shows <user>' do |user|
-  assert_equal user, stage_details_page.stage_cancelled_user.text.partition(': ').last
+  stage_details_page.stage_cancelled_user.assert_text(/: #{Regexp.escape(user)}\z/)
 end
 
 step 'Verify stage bar triggered automatically by changes' do ||
-  assert_equal "Automatically triggered", stage_details_page.automatically_triggered.text
+  stage_details_page.automatically_triggered.assert_text("Automatically triggered", exact: true)
 end
 
 step 'Verify selected stage history entry is <entry>' do |entry|

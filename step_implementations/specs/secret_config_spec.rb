@@ -33,7 +33,7 @@ step 'Save secret config' do |_i|
 end
 
 step 'Verify flash message for secret config <message>' do |message|
-  assert_includes secret_management_page.flash_message.text, message
+  secret_management_page.flash_message.assert_text(message)
 end
 
 step 'Verify if secret config <secret_config> is added' do |secret_config|
@@ -73,5 +73,5 @@ step 'Add new rule with directive <directive>, type <type> and resource <resourc
 end
 
 step 'Verify error message on secret config page <msg>' do |msg|
-  assert_equal msg, secret_management_page.error_message.text
+  secret_management_page.error_message.assert_text(msg, exact: true)
 end

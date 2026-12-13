@@ -254,15 +254,15 @@ step 'Save pipeline group' do
 end
 
 step 'Verify flash message for pipeline group <message>' do |message|
-  assert_includes admin_pipeline_page.flash_message.text, message
+  admin_pipeline_page.flash_message.assert_text(message)
 end
 
 step 'Verify top level error message <message> is present' do |message|
-  assert_includes admin_pipeline_page.error_message.text, message
+  admin_pipeline_page.error_message.assert_text(message)
 end
 
 step 'Verify roles level error message <message> is present' do |message|
-  assert_includes admin_pipeline_page.roles_error_message.text, message
+  admin_pipeline_page.roles_error_message.assert_text(message)
 end
 
 step 'Delete user permission <user>' do |user|

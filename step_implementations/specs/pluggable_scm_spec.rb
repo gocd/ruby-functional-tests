@@ -39,7 +39,7 @@ step "Save scm" do
 end
 
 step "Verify message <msg> for scm spa" do |message|
-  assert_includes pluggable_scm_page.flash_message.text, message
+  pluggable_scm_page.flash_message.assert_text(message)
 end
 
 step "Verify scm listing contains <scm_labels>" do |scm_labels|
@@ -76,7 +76,7 @@ step "Confirm delete scm" do
 end
 
 step 'Verify error message on pluggable scm page <msg>' do |msg|
-  assert_equal msg, pluggable_scm_page.error_message.text
+  pluggable_scm_page.error_message.assert_text(msg, exact: true)
 end
 
 step 'Verify connection is successful' do

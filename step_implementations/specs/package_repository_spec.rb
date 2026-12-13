@@ -69,14 +69,14 @@ end
 step "Verify that following configurations exist for <pkg_repo> <table>" do |pkg_repo, table|
   table.rows.each_with_index do |row, index|
     p "Verify configurations for row #{index + 1}"
-    assert_equal row['value'], package_repository_page.pkg_repo_config(pkg_repo, row['id']).text
+    package_repository_page.pkg_repo_config(pkg_repo, row['id']).assert_text(row['value'], exact: true)
   end
 end
 
 step "Verify that following package configurations exist for <pkg_name> <table>" do |pkg_name, table|
   table.rows.each_with_index do |row, index|
     p "Verify configurations for row #{index + 1}"
-    assert_equal row['value'], package_repository_page.pkg_config(pkg_name, row['id']).text
+    package_repository_page.pkg_config(pkg_name, row['id']).assert_text(row['value'], exact: true)
   end
 end
 
@@ -107,7 +107,7 @@ step "Verify package <pkg_name> does not exists" do |pkg_name|
 end
 
 step "Verify message <msg> for package repo spa" do |msg|
-  package_repository_page.msg(exact_text: msg) # waits for the expected message, rather than reading any stale one
+  package_repository_page.msg.assert_text(msg, exact: true)
 end
 
 step "Clone package repository <pkg_repo>" do |pkg_repo|
@@ -147,11 +147,11 @@ step "Click usages for package <pkg_repo>" do |pkg_name|
 end
 
 step "Verify message <msg> for usages" do |msg|
-  assert_equal msg, package_repository_page.modal_body.text
+  package_repository_page.modal_body.assert_text(msg, exact: true)
 end
 
 step 'Verify error message on package repo page <msg>' do |msg|
-  assert_equal msg, package_repository_page.error.text
+  package_repository_page.error.assert_text(msg, exact: true)
 end
 
 step 'Verify connection to package repository is successful with message <msg>' do |msg|

@@ -24,7 +24,7 @@ module Pages
     element :current_user, '[data-test-id="username"]'
     element :login_error, '[data-test-id="flash-message-alert"]'
 
-    load_validation { has_username? }
+    load_validation { load_check(has_username?) }
 
     def signin(user, pwd = 'badger')
       username.set(user)
@@ -33,13 +33,13 @@ module Pages
     end
 
     def signin_success(user)
-      assert_equal current_user.text.downcase, user.downcase
+      current_user.assert_text(/\A#{Regexp.escape(user)}\z/i)
       scenario_state.put 'current_user', user
     end
 
     def signin_failure(message)
       wait_until_login_error_visible(wait: 10)
-      assert_includes login_error.text, message, "Actual message on login error : #{login_error.text}"
+      login_error.assert_text(message)
     end
   end
 end

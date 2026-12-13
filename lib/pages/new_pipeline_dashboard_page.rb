@@ -32,7 +32,7 @@ module Pages
     element :environment_variables_key_value, '.environment-variables.plain.key-value-pair'
     element :environment_variables_secure_key_value, '.environment-variables.secure.key-value-pair'
 
-    load_validation { has_dashboard_container?(wait: 5) }
+    load_validation { load_check(has_dashboard_container?(wait: 5)) }
 
     def admin?
       page.has_css?("[data-is-user-admin='true']")
@@ -214,7 +214,7 @@ module Pages
       if is_disabled
         target_stage = get_all_stages(pipeline).select { |s| s['title'].include?(stage)}
         parent = target_stage.first.find(:xpath,".//..")
-        assert_includes parent.find('.tooltip', :visible => false).text(:all), message
+        parent.find('.tooltip', :visible => false).assert_text(:all, message)
       else
         assert_includes manual_gate['title'], message
       end
@@ -508,10 +508,10 @@ module Pages
     end
 
     def verify_stage_overview_header(pipeline, pipeline_counter, stage, stage_counter)
-      assert_includes page.find('div[data-test-id="pipeline-name-container"]').text, pipeline
-      assert_includes page.find('div[data-test-id="pipeline-instance-container"]').text, pipeline_counter
-      assert_includes page.find('div[data-test-id="stage-name-container"]').text, stage
-      assert_includes page.find('div[data-test-id="stage-instance-container"]').text, stage_counter
+      page.find('div[data-test-id="pipeline-name-container"]').assert_text(pipeline)
+      page.find('div[data-test-id="pipeline-instance-container"]').assert_text(pipeline_counter)
+      page.find('div[data-test-id="stage-name-container"]').assert_text(stage)
+      page.find('div[data-test-id="stage-instance-container"]').assert_text(stage_counter)
     end
 
     def select_stage_counter_from_stage_overview_header(counter)
@@ -519,11 +519,11 @@ module Pages
     end
 
     def verify_stage_overview_triggered_by_user(username)
-      assert_includes page.find('div[data-test-id="triggered-by-container"]', wait: 20).text, username
+      page.find('div[data-test-id="triggered-by-container"]', wait: 20).assert_text(username)
     end
 
     def verify_stage_overview_cancelled_by_user(username)
-      assert_includes page.find('div[data-test-id="cancelled-by-container"]', wait: 20).text, username
+      page.find('div[data-test-id="cancelled-by-container"]', wait: 20).assert_text(username)
     end
 
     def verify_stage_overview_element_not_empty(data_test_id)
@@ -597,15 +597,15 @@ module Pages
     end
 
     def stage_overview_verify_failed_job_count(count)
-      assert_includes page.find("[data-test-id='failed-jobs-container']").text, count
+      page.find("[data-test-id='failed-jobs-container']").assert_text(count)
     end
 
     def stage_overview_verify_passed_job_count(count)
-      assert_includes page.find("[data-test-id='passed-jobs-container']").text, count
+      page.find("[data-test-id='passed-jobs-container']").assert_text(count)
     end
 
     def stage_overview_verify_building_job_count(count)
-      assert_includes page.find("[data-test-id='in-progress-jobs-container']").text, count
+      page.find("[data-test-id='in-progress-jobs-container']").assert_text(count)
     end
 
     private

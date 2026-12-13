@@ -29,7 +29,7 @@ module Pages
     element :confirm_delete, 'button[data-test-id="button-cancel"]'
 
     def verify_title(title)
-      assert_equal title, page_title.text
+      page_title.assert_text(title, exact: true)
     end
 
     def notifications_configured

@@ -302,7 +302,11 @@ module Pages
     end
 
     def group_visible?(group)
-      pipeline_group_title.select { |grp| grp.text == group }.any?
+      has_pipeline_group_title?(exact_text: group)
+    end
+
+    def group_not_visible?(group)
+      has_no_pipeline_group_title?(exact_text: group)
     end
 
     def pipeline_in_group?(group)
@@ -322,6 +326,10 @@ module Pages
 
     def visible?(pipeline = scenario_state.self_pipeline)
       has_pipeline_name? text: (scenario_state.get(pipeline) || pipeline)
+    end
+
+    def not_visible?(pipeline = scenario_state.self_pipeline)
+      has_no_pipeline_name? text: (scenario_state.get(pipeline) || pipeline)
     end
 
     def wait_till_pipeline_showsup(pipeline, wait_time = 5)

@@ -135,19 +135,19 @@ step 'Unlock the pipeline - On Swift Dashboard Page' do |_tmp|
 end
 
 step 'Verify pipeline <pipeline> is not visible - On Swift Dashboard page' do |pipeline|
-  assert_false new_pipeline_dashboard_page.visible?(pipeline)
+  assert_true new_pipeline_dashboard_page.not_visible?(pipeline), "Pipeline #{pipeline} is still visible"
 end
 
 step 'Verify pipeline <pipeline> is visible - On Swift Dashboard page' do |pipeline|
-  assert_true new_pipeline_dashboard_page.visible?(pipeline)
+  assert_true new_pipeline_dashboard_page.visible?(pipeline), "Pipeline #{pipeline} is not visible"
 end
 
 step 'Verify group <group> is not visible - On Swift Dashboard page' do |group|
-  assert_false new_pipeline_dashboard_page.group_visible?(group)
+  assert_true new_pipeline_dashboard_page.group_not_visible?(group), "Group #{group} is still visible"
 end
 
 step 'Verify group <group> is visible - On Swift Dashboard page' do |group|
-  assert_true new_pipeline_dashboard_page.group_visible?(group)
+  assert_true new_pipeline_dashboard_page.group_visible?(group), "Group #{group} is not visible"
 end
 
 step 'Verify pipeline is in group <group> - On Swift Dashboard page' do |group|

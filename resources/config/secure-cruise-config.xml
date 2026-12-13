@@ -404,14 +404,14 @@
   </pipelines>
   <pipelines group="viewable">
     <authorization>
-      <view>
-        <role>viewer</role>
-        <role>operator</role>
-      </view>
       <operate>
         <user>operate</user>
         <role>operator</role>
       </operate>
+      <view>
+        <role>viewer</role>
+        <role>operator</role>
+      </view>
     </authorization>
     <pipeline name="failing-pipeline">
       <materials>
@@ -502,7 +502,6 @@
   <pipelines group="open-to-all">
     <authorization>
       <operate>
-        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>
@@ -830,7 +829,6 @@
   <pipelines group="lock-pipelines">
     <authorization>
       <operate>
-        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>
@@ -1095,7 +1093,6 @@
   <pipelines group="group.with.dot">
     <authorization>
       <operate>
-        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>

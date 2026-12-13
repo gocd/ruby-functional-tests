@@ -45,7 +45,7 @@ class GoConstants
 
   AGENT_SYSTEM_PROPERTIES = %w[
     -Dgo.gauge.agent=true
-    -Dgo.agent.status.api.enabled=false"
+    -Dgo.agent.status.api.enabled=false
     -Dagent.get.work.delay=500
     -Dagent.get.work.interval=500
     -Dagent.ping.delay=500

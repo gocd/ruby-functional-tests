@@ -36,15 +36,25 @@ module Pages
       page.has_css?('div', text: /GoCD Server has no running subsystems|Some subsystems of GoCD are still in progress/, wait: wait)
     end
 
-    def cancel_stage(pipeline, pipeline_counter, stage, stage_counter)
-      page.find("button[data-test-id='cancel-stage-btn-for-#{pipeline}/#{pipeline_counter}/#{stage}/#{stage_counter}']").click
-      page.has_css?("div[data-test-id='flash-message-success']", text: 'stage defaultStage successfully cancelled', wait: 10)
-
+    def assert_stage_in_progress(pipeline, pipeline_counter, stage, stage_counter)
+      reload_page
+      in_progress_subsystems.assert_selector(cancel_stage_button(pipeline, pipeline_counter, stage, stage_counter), wait: 10)
     end
 
-    def stage_in_inprogress_subsystem(pipeline, pipeline_counter, stage, stage_counter)
+    def assert_stage_not_in_progress(pipeline, pipeline_counter, stage, stage_counter)
       reload_page
-      in_progress_subsystems.has_css?("button[data-test-id='cancel-stage-btn-for-#{pipeline}/#{pipeline_counter}/#{stage}/#{stage_counter}']", wait: 10)
+      # A cancelled stage stays listed (as "Canceling..") until its agent has actually killed the job, so rely on the page
+      # polling (~10s) to notice it disappear, rather than a point-in-time check
+      in_progress_subsystems.assert_no_selector(cancel_stage_button(pipeline, pipeline_counter, stage, stage_counter), wait: 60)
+    end
+
+    def cancel_stage(pipeline, pipeline_counter, stage, stage_counter)
+      in_progress_subsystems.find(cancel_stage_button(pipeline, pipeline_counter, stage, stage_counter)).click
+      flash_message.assert_text("Stage #{stage} successfully cancelled.")
+    end
+
+    def cancel_stage_button(pipeline, pipeline_counter, stage, stage_counter)
+      "button[data-test-id='cancel-stage-btn-for-#{pipeline}/#{pipeline_counter}/#{stage}/#{stage_counter}']"
     end
 
     def switch_maintenance_mode

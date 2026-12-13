@@ -35,15 +35,15 @@ step 'Verify maintenance mode completed' do
 end
 
 step 'Verify in progress subsystems section shows pipeline <pipeline> counter <p_counter> stage <stage> counter <s_counter>' do |pipeline, p_counter, stage, s_counter|
-  assert_true maintenance_mode_page.stage_in_inprogress_subsystem(scenario_state.get(pipeline), p_counter, stage, s_counter)
+  maintenance_mode_page.assert_stage_in_progress(scenario_state.get(pipeline), p_counter, stage, s_counter)
 end
 
 step 'Verify in progress subsystems section does not show pipeline <pipeline> counter <p_counter> stage <stage> counter <s_counter>' do |pipeline, p_counter, stage, s_counter|
-  assert_false maintenance_mode_page.stage_in_inprogress_subsystem(scenario_state.get(pipeline), p_counter, stage, s_counter)
+  maintenance_mode_page.assert_stage_not_in_progress(scenario_state.get(pipeline), p_counter, stage, s_counter)
 end
 
-step 'Verify pipeline <pipeline> counter <p_counter> stage <stage> counter <s_counter> can be cancelled - On Maintenance mode SPA' do |pipeline, p_counter, stage, s_counter|
-  assert_false maintenance_mode_page.stage_in_inprogress_subsystem(scenario_state.get(pipeline), p_counter, stage, s_counter)
+step 'Cancel pipeline <pipeline> counter <p_counter> stage <stage> counter <s_counter> - On Maintenance mode SPA' do |pipeline, p_counter, stage, s_counter|
+  maintenance_mode_page.cancel_stage(scenario_state.get(pipeline), p_counter, stage, s_counter)
 end
 
 step 'Verify maintenance mode banner is shown' do
@@ -60,10 +60,6 @@ end
 
 step 'Remove system property to start GoCD Server in maintenance mode' do
   ENV['ADDITIONAL_SERVER_SYSTEM_PROPERTIES'] = "-Dgocd.server.start.in.maintenance.mode=false"
-end
-
-step 'Cancel pipeline <pipeline> counter <p_counter> stage <stage> counter <s_counter> - On Maintenance mode spa' do |pipeline, p_counter, stage, s_counter|
-  maintenance_mode_page.cancel_stage(scenario_state.get(pipeline), p_counter, stage, s_counter)
 end
 
 step 'Disable maintenance mode' do

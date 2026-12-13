@@ -4,7 +4,7 @@ Pipeline_Stage_Job_AgentJobRun_HistoryApis
 Setup of contexts
 * Secure Configuration - setup
 * Login as "admin" - setup
-* Using pipeline "basic-pipeline-fast,pipeline-run-till-file-exits,pipeline-with-failing-stage" - setup
+* Using pipeline "basic-pipeline-fast,pipeline-run-till-file-exists,pipeline-with-failing-stage" - setup
 * With "1" live agents - setup
 * Capture go state "Pipeline_Stage_Job_AgentJobRun_HistoryApis" - setup
 
@@ -44,20 +44,20 @@ verify failed
 * Verify "1" instances of "pipeline-with-failing-stage" "defaultStage" "defaultJob" "Failed" - Using Job Api
 * Verify last job "pipeline-with-failing-stage" "defaultStage" "defaultJob" "Failed" - Using Agents Api
 
-* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exists" - On Swift Dashboard page
 * Trigger pipeline and wait for building - On Swift Dashboard page
 * Verify stage "defaultStage" is "building" with pipeline label "1" - On Swift Dashboard page
-* On stage details page "overview" tab for "pipeline-run-till-file-exits" label "1" stage name "defaultStage" counter "1"
+* On stage details page "overview" tab for "pipeline-run-till-file-exists" label "1" stage name "defaultStage" counter "1"
 
 verify building
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Unknown" - Using Pipeline History API
-* Verify "1" instance of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Unknown" - Using Pipeline Instance API
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Unknown" - Using Pipeline History API
+* Verify "1" instance of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Unknown" - Using Pipeline Instance API
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Unknown" - Using Stage Api
-* Verify "1" instance of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Unknown" - Using Stage Api
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Unknown" - Using Stage Api
+* Verify "1" instance of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Unknown" - Using Stage Api
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Unknown" - Using Job Api
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Unknown" - Using Job Api
 
 Cancel the stage
 * Cancel "defaultStage" - On Stage Detail Page
@@ -65,13 +65,13 @@ Cancel the stage
 
 verify cancelled
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Cancelled" - Using Pipeline History API
-* Verify "1" instance of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Cancelled" - Using Pipeline Instance API
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Cancelled" - Using Pipeline History API
+* Verify "1" instance of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Cancelled" - Using Pipeline Instance API
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Cancelled" - Using Stage Api
-* Verify "1" instance of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Cancelled" - Using Stage Api
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Cancelled" - Using Stage Api
+* Verify "1" instance of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Cancelled" - Using Stage Api
 
-* Verify "1" instances of "pipeline-run-till-file-exits" "defaultStage" "defaultJob" "Cancelled" - Using Job Api
+* Verify "1" instances of "pipeline-run-till-file-exists" "defaultStage" "defaultJob" "Cancelled" - Using Job Api
 
 Teardown of contexts
 ____________________

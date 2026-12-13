@@ -1121,9 +1121,9 @@
       </stage>
     </pipeline>
 
-    <pipeline name="pipeline-run-till-file-exits" lockBehavior="lockOnFailure">
+    <pipeline name="pipeline-run-till-file-exists" lockBehavior="lockOnFailure">
       <materials>
-        <git url="material-for-pipeline-run-till-file-exits" dest="git" materialName="git" autoUpdate="false"/>
+        <git url="material-for-pipeline-run-till-file-exists" dest="git" materialName="git" autoUpdate="false"/>
       </materials>
       <stage name="defaultStage">
         <approval type="manual"/>

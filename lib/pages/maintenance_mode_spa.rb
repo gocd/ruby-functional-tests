@@ -62,10 +62,6 @@ module Pages
       settings_save.click
     end
 
-    def shows_running_mdu_for_material(name)
-      page.has_css?('div[data-test-id="key-value-value-name"]', text: name)
-    end
-
     def maintenance_mode_banner_shown?
       page.has_css?('div[data-test-id="maintenance-mode-banner"]')
     end

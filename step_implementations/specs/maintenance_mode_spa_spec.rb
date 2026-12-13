@@ -67,10 +67,6 @@ step 'Disable maintenance mode' do
   assert_false maintenance_mode_page.maintenance_mode_enabled?
 end
 
-step 'Verify in progress subsystems section shows material <name>' do |name|
-  maintenance_mode_page.shows_running_mdu_for_material(name)
-end
-
 step 'Verify server is in maintenance mode' do
   assert_true maintenance_mode_page.maintenance_mode_enabled?
 end

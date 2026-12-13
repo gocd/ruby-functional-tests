@@ -1240,22 +1240,6 @@
       </stage>
     </pipeline>
 
-    <pipeline name="long-mdu" lockBehavior="lockOnFailure">
-      <materials>
-        <git url="https://github.com/cirosantilli/test-many-commits-1m" dest="git" materialName="long_running_mdu" autoUpdate="false"/>
-      </materials>
-      <stage name="defaultStage">
-        <approval type="manual"/>
-        <jobs>
-          <job name="defaultJob">
-            <tasks>
-              <exec command="ls" workingdir="git"/>
-            </tasks>
-          </job>
-        </jobs>
-      </stage>
-    </pipeline>
-
 
     <pipeline name="pipeline-with-failing-stage" lockBehavior="lockOnFailure">
       <materials>

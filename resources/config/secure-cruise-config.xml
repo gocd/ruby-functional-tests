@@ -404,14 +404,14 @@
   </pipelines>
   <pipelines group="viewable">
     <authorization>
-      <operate>
-        <user>operate</user>
-        <role>operator</role>
-      </operate>
       <view>
         <role>viewer</role>
         <role>operator</role>
       </view>
+      <operate>
+        <user>operate</user>
+        <role>operator</role>
+      </operate>
     </authorization>
     <pipeline name="failing-pipeline">
       <materials>
@@ -438,6 +438,21 @@
           <job name="defaultJob">
             <tasks>
                 <exec command="ls"/>
+            </tasks>
+          </job>
+        </jobs>
+      </stage>
+    </pipeline>
+    <pipeline name="pipeline-run-till-file-exists" lockBehavior="lockOnFailure">
+      <materials>
+        <git url="material-for-pipeline-run-till-file-exists" dest="git" materialName="git" autoUpdate="false"/>
+      </materials>
+      <stage name="defaultStage">
+        <approval type="manual"/>
+        <jobs>
+          <job name="defaultJob">
+            <tasks>
+              <exec command="rake" args="wait_for_stopjob_file" workingdir="git"/>
             </tasks>
           </job>
         </jobs>
@@ -502,6 +517,7 @@
   <pipelines group="open-to-all">
     <authorization>
       <operate>
+        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>
@@ -829,6 +845,7 @@
   <pipelines group="lock-pipelines">
     <authorization>
       <operate>
+        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>
@@ -1093,6 +1110,7 @@
   <pipelines group="group.with.dot">
     <authorization>
       <operate>
+        <role>viewer</role>
         <role>operator</role>
       </operate>
       <view>
@@ -1112,22 +1130,6 @@
             <tasks>
               <exec command="ls">
               </exec>
-            </tasks>
-          </job>
-        </jobs>
-      </stage>
-    </pipeline>
-
-    <pipeline name="pipeline-run-till-file-exists" lockBehavior="lockOnFailure">
-      <materials>
-        <git url="material-for-pipeline-run-till-file-exists" dest="git" materialName="git" autoUpdate="false"/>
-      </materials>
-      <stage name="defaultStage">
-        <approval type="manual"/>
-        <jobs>
-          <job name="defaultJob">
-            <tasks>
-              <exec command="rake" args="wait_for_stopjob_file" workingdir="git"/>
             </tasks>
           </job>
         </jobs>

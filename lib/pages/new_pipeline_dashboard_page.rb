@@ -67,7 +67,7 @@ module Pages
       (pipeline_name text: scenario_state.self_pipeline)
         .ancestor('.pipeline').find('.pipeline_btn.pause').click
       page.find('.modal-body').find('input').set(reason)
-      page.find('.modal-buttons').find('button', text: 'OK').click
+      page.find('.modal-buttons').find_button('OK', disabled: false).click
     end
 
     def pause_message?(message)
@@ -388,11 +388,11 @@ module Pages
     end
 
     def close_trigger_with_options
-      page.find('.modal-buttons').find('button', text: 'CLOSE').click
+      page.find('.modal-buttons').find_button('CLOSE', disabled: false).click
     end
 
     def trigger_with_options
-      page.find('.modal-buttons').find('button', text: 'Trigger Pipeline').click
+      page.find('.modal-buttons').find_button('Trigger Pipeline', disabled: false).click
     end
 
     def set_revision_to_trigger_with(material_name, identifier)

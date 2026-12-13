@@ -25,13 +25,13 @@ end
 
 step 'Verify users <users> are enabled' do |users|
   users.split(',').each do |user|
-    assert_true user_summary_page.enabled?(user.strip)
+    user_summary_page.assert_user_enabled(user.strip, true)
   end
 end
 
 step 'Verify users <users> are disabled' do |users|
   users.split(',').each do |user|
-    assert_true user_summary_page.disabled?(user.strip)
+    user_summary_page.assert_user_enabled(user.strip, false)
   end
 end
 
@@ -53,7 +53,7 @@ step 'Promote <user> an admin user' do |user|
 end
 
 step 'Verify error message <msg> is displayed' do |msg|
-  assert_true user_summary_page.error_msg_displayed? msg
+  user_summary_page.assert_error_message(msg)
 end
 
 step 'Attempt to delete <user> user and should return <code>' do |user, response_code|
@@ -80,7 +80,7 @@ step 'Verify role state <role> is enabled' do |role|
 end
 
 step 'Verify message displayed as <message> after applying roles to users.' do |message|
-  assert_true user_summary_page.message_after_applying_roles.start_with? message
+  user_summary_page.find("[data-test-id='flash-message-success']", wait: 15).assert_text(/\A#{Regexp.escape(message)}/)
 end
 
 step 'Verify users <users> are assigned role <roles>' do |users, roles|

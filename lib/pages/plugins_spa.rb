@@ -132,7 +132,7 @@ module Pages
     end
 
     def save_settings
-      page.find('button', text: 'Save').click
+      page.find_button('Save', disabled: false).click
     end
 
     def has_status_report?(id)

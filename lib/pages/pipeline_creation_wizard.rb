@@ -83,9 +83,7 @@ module Pages
     end
 
     def save_and_edit
-      button = page.find('button', text: 'Save + Edit Full Config', wait: 10)
-      assert_false(button.disabled?, "Save + Edit is disabled")
-      button.click
+      page.find_button('Save + Edit Full Config', disabled: false, wait: 10).click
     end
   end
 end

@@ -27,7 +27,7 @@ module Pages
     load_validation { load_check(has_btn_perform_backup?) }
 
     def perform_backup
-      page.find('button', text: 'Perform Backup').click(wait: 10)
+      page.find_button('Perform Backup', disabled: false).click(wait: 10)
       btn_confirm_backup.click(wait: 5)
     end
 

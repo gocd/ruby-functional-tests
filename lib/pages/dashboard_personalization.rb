@@ -22,11 +22,11 @@ module Pages
     element :personalization_editor, '.personalize-editor-controls'
 
     def deselect_all_pipelines
-      personalization_editor.find('button', text: 'None').click
+      personalization_editor.find_button('None', disabled: false).click
     end
 
     def select_all_pipelines
-      personalization_editor.find('button', text: 'All').click
+      personalization_editor.find_button('All', disabled: false).click
     end
 
     def all_pipelines_selected?
@@ -95,8 +95,8 @@ module Pages
     end
 
     def delete_tab
-      personalization_modal.find("button", text: "Delete View").click
-      delete_tab_modal.find('button', text: 'Yes').click
+      personalization_modal.find_button("Delete View", disabled: false).click
+      delete_tab_modal.find_button('Yes', disabled: false).click
     end
 
     def set_view_name(view_name)

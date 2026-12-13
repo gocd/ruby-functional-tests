@@ -38,7 +38,7 @@ module Pages
     def search_for(user)
       import_user.click
       page.find("input[placeholder='Search user..']", wait: 5).set(user)
-      page.find('button', text: 'Search').click
+      page.find_button('Search', disabled: false).click
     end
 
     def add_user_at(row)
@@ -65,40 +65,44 @@ module Pages
 
     def enable(user)
       select_user(user)
-      page.find('button', text: 'Enable').click
+      page.find_button('Enable', disabled: false).click
     end
 
     def disable
-      page.find('button', text: 'Disable').click
+      page.find_button('Disable', disabled: false).click
     end
 
-    def enabled?(user)
-      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").has_css?("[data-test-id='user-enabled']", exact_text: 'Yes')
+    # A single query for the user's row, so Capybara can re-run it whenever the user list is re-fetched and re-rendered
+    def user_row_xpath(user)
+      "//*[@data-test-id='user-row'][.//*[@data-test-id='user-username'][normalize-space(.)='#{user}']]"
     end
 
-    def disabled?(user)
-      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").has_css?("[data-test-id='user-enabled']", exact_text: 'No')
+    def assert_user_enabled(user, enabled)
+      page.assert_selector(:xpath, "#{user_row_xpath(user)}//*[@data-test-id='user-enabled'][normalize-space(.)='#{enabled ? 'Yes' : 'No'}']", wait: 15)
     end
 
-    def update_success?(message)
-      page.find("[data-test-id='flash-message-success']").text.eql? message
+    def assert_success_message(message)
+      page.find("[data-test-id='flash-message-success']", wait: 15).assert_text(message, exact: true)
+    end
+
+    def assert_error_message(message)
+      page.find("[data-test-id='flash-message-alert']", wait: 15).assert_text(message, exact: true)
     end
 
     def promote_to_admin(user)
       select_user(user)
-      page.find('button', text: 'Roles').click
+      page.find_button('Roles', disabled: false).click
       page.find("[data-test-id='form-field-input-admins']").click
-      page.find('button', text: 'Apply').click
-      update_success? 'Roles are updated successfully!'
+      page.find_button('Apply', disabled: false).click
+      assert_success_message('Roles are updated successfully!')
+      # The user list is re-fetched afterwards; wait for it, as re-rendering it would clear any later selections
+      assert_user_roles(user, ['admins'])
     end
 
     def admin?(user, expected = 'Yes')
       (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").find("[data-test-id='is-admin-text']").text.eql? expected
     end
 
-    def error_msg_displayed?(message)
-      page.find("[data-test-id='flash-message-alert']").text.eql? message
-    end
 
     def role_disabled_message(role)
       page.find("[data-test-id='form-field-input-#{role.strip}']").ancestor('.selectors').find('.tristate_disabled_message').text
@@ -120,13 +124,9 @@ module Pages
 
     def add_roles_to_users(roles_list, users_list)
       select_users(users_list)
-      page.find('button', text: 'Roles').click
+      page.find_button('Roles', disabled: false).click
       click_on_roles(roles_list)
-      page.find('button', text: 'Apply').click
-    end
-
-    def message_after_applying_roles
-      page.find("[data-test-id='flash-message-success']").text
+      page.find_button('Apply', disabled: false).click
     end
 
     def get_user_roles(user)
@@ -152,13 +152,13 @@ module Pages
       users.split(',').each do |user|
         select_user(user)
       end
-      page.find('button', text: 'Roles').click
+      page.find_button('Roles', disabled: false).click
       page.find("input[placeholder='Add role']").set(new_role)
       wait_for_redraw # the Add button is only enabled, and bound to the typed name, once re-rendered
       page.find_button('Add', disabled: false).click
       # Adding creates the role asynchronously, then adds it (selected) to the list Apply sends; wait for that first
       page.assert_selector("[data-test-id='form-field-input-#{new_role}']", wait: 15)
-      page.find('button', text: 'Apply').click
+      page.find_button('Apply', disabled: false).click
     end
 
     def delete_users_from_db(users)

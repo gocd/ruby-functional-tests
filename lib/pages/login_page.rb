@@ -29,7 +29,7 @@ module Pages
     def signin(user, pwd = 'badger')
       username.set(user)
       password.set(pwd)
-      page.find('button', text: 'Sign in').click
+      page.find_button('Sign in', disabled: false).click
     end
 
     def signin_success(user)

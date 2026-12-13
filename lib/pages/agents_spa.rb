@@ -65,7 +65,7 @@ module Pages
 
     def add_resource(resource)
       agents_menu[0].find("div[data-test-id='association']").find('input[type="text"]').set(resource)
-      agents_menu[0].find("div[data-test-id='association']").find('button', text: 'Add').click
+      agents_menu[0].find("div[data-test-id='association']").find_button('Add', disabled: false).click
     end
 
     def set_resource(resource, value)
@@ -81,13 +81,13 @@ module Pages
     end
 
     def apply_changes
-      agents_menu[0].find("div[data-test-id='association']").find('button', text: 'Apply').click
+      agents_menu[0].find("div[data-test-id='association']").find_button('Apply', disabled: false).click
       assert_success_message('updated for') # don't reload until the update request has completed
       reload_page
     end
 
     def click_on(action)
-      agents_menu[0].find('button', text: action).click
+      agents_menu[0].find_button(action, disabled: false).click
       wait_until_agents_menu_visible(wait: 5)
     end
 

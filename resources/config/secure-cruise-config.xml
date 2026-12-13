@@ -444,27 +444,6 @@
       </stage>
     </pipeline>
 
-    <pipeline name="pipeline-with-stage-security">
-      <materials>
-        <hg url="material-for-pipeline-with-stage-security" dest="hg" autoUpdate="false"/>
-      </materials>
-      <stage name="first">
-        <approval type="manual">
-          <authorization>
-            <user>operate</user>
-            <role>operator</role>
-          </authorization>
-        </approval>
-        <jobs>
-          <job name="defaultJob">
-            <tasks>
-              <ant target="run.till.file.exists" workingdir="hg/dev"/>
-            </tasks>
-          </job>
-        </jobs>
-      </stage>
-    </pipeline>
-
     <pipeline name="pipeline-with-auto-stage-security">
       <materials>
         <git url="material-for-pipeline-with-stage-security" dest="git" autoUpdate="false"/>
@@ -619,22 +598,6 @@
         <role>operator</role>
       </view>
     </authorization>
-    <pipeline name="pipeline-with-elastic-agent-profile">
-      <materials>
-        <git url="https://github.com/gocd/ruby-functional-tests.git" shallowClone="true" dest="git" materialName="git" autoUpdate="true"/>
-      </materials>
-      <stage name="defaultStage">
-        <approval type="manual" />
-        <jobs>
-          <job name="defaultJob">
-            <tasks>
-              <exec command="ls">
-              </exec>
-            </tasks>
-          </job>
-        </jobs>
-      </stage>
-    </pipeline>
     <pipeline name="pipeline-with-elastic-agent-profile-1">
       <materials>
         <git url="https://github.com/gocd/ruby-functional-tests.git" shallowClone="true" dest="git" materialName="git" autoUpdate="true"/>
@@ -1138,22 +1101,6 @@
         <role>operator</role>
       </view>
     </authorization>
-
-    <pipeline name="run.till.file.exists">
-      <materials>
-        <git url="material-for-pipeline" dest="git" autoUpdate="false" materialName="git.material"/>
-      </materials>
-      <stage name="defaultStage">
-        <approval type="manual"/>
-        <jobs>
-          <job name="defaultJob">
-            <tasks>
-              <exec command="ls"/>
-            </tasks>
-          </job>
-        </jobs>
-      </stage>
-    </pipeline>
 
     <pipeline name="basic-pipeline-fast">
       <materials>

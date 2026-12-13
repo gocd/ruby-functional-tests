@@ -59,10 +59,6 @@ step 'External Artifacts Configuration - setup' do
   secure_configuration.setup 'external-artifacts-cruise-config.xml', 'password.properties'
 end
 
-step 'Multiple agents Configuration - setup' do
-  basic_configuration.setup 'multiple-agents-cruise-config.xml'
-end
-
 step 'Config repos Configuration - setup' do
   basic_configuration.setup 'with-config-repo-cruise-config.xml'
 end

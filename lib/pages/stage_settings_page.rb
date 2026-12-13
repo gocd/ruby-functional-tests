@@ -80,16 +80,19 @@ module Pages
     end
 
     def set_permission_user(user)
-      page.find('div[data-test-id="users"]')
-          .all('input[data-test-id="form-field-input-"]').each do |input_element|
-        input_element.set(user) if input_element.value.blank?
-      end
+      set_blank_permission_inputs('users', user)
     end
 
     def set_permission_role(role)
-      page.find('div[data-test-id="roles"]')
-          .all('input[data-test-id="form-field-input-"]').each do |input_element|
-        input_element.set(role) if input_element.value.blank?
+      set_blank_permission_inputs('roles', role)
+    end
+
+    # Waits for the newly added (blank) row to render before filling it in
+    def set_blank_permission_inputs(section, value)
+      inputs = page.find("div[data-test-id='#{section}']")
+      inputs.assert_selector('input[data-test-id="form-field-input-"]') { |input| input.value.blank? }
+      inputs.all('input[data-test-id="form-field-input-"]').each do |input|
+        input.set(value) if input.value.blank?
       end
     end
 

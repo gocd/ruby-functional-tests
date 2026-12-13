@@ -71,7 +71,8 @@ tags: elastic_agent_profile
 * Set cluster profile name as "Cluster-2"
 * Set GoServer URL as "http://$server_ip$:8253/go" for cluster profile
 * Set auto register timeout as "10" for cluster profile
-* Set max docker containers as "1"
+Allow for Cluster-1's agent container, which may still be terminating when this cluster's agent is requested
+* Set max docker containers as "2"
 * Set environment variable as "CLUSTER_NAME=Cluster-2"
 
 * Set docker URI as "unix:///var/run/docker.sock" for cluster profile

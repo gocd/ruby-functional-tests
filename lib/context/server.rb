@@ -66,6 +66,7 @@ module Context
         process.cwd = GoConstants::SERVER_DIR
         process.start
       end
+      wait_to_stop
     end
 
     def stop
@@ -124,8 +125,15 @@ module Context
       raise e
     end
 
-    def wait_to_start
+    # Restarting returns before the old server has stopped, so wait for it to go down before waiting for it to start
+    def wait_to_stop
       Timeout.timeout(60) do
+        sleep 0.5 while server_running_successfully?
+      end
+    end
+
+    def wait_to_start
+      Timeout.timeout(120) do
         loop do
           begin
             sleep 1

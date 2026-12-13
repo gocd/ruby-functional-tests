@@ -30,9 +30,9 @@ module Pages
     end
 
     def has_config_repos(repos)
-      actual   = find_all_config_repos.sort
-      expected = repos.split(/[\s,]+/).map(&:strip).sort
-      assert_true difference(expected, actual).empty?, "Assertion failed. Expected: #{expected}, Actual: #{actual}"
+      repos.split(/[\s,]+/).map(&:strip).each do |repo|
+        assert_true has_header_config_repo?(exact_text: repo), "Config repo #{repo} not listed. Listed: #{find_all_config_repos}"
+      end
     end
 
     def has_enabled_action_buttons(repo)

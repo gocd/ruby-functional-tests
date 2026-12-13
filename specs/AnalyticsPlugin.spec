@@ -36,8 +36,6 @@ pipeline "P1" should be assigned resource "R1" and "P2" should be assigned "R2"
 * Trigger pipeline - On Swift Dashboard page
 * Create a "failjob" file and validate pipeline completed
 
-* Wait for "10" seconds
-
 * Looking at pipeline "P1" - On Swift Dashboard page
 * Trigger pipeline - On Swift Dashboard page
 * Create a "stopjob" file and validate pipeline completed
@@ -48,8 +46,6 @@ pipeline "P1" should be assigned resource "R1" and "P2" should be assigned "R2"
 
 * Looking at pipeline "P2" - On Swift Dashboard page
 * Trigger pipeline - On Swift Dashboard page
-
-* Wait for "20" seconds
 
 * On Agents page
 * Select agent "2"

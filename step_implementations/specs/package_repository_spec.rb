@@ -39,11 +39,11 @@ step "Click save - Already on Package Repositories tab" do |_tmp|
 end
 
 step "Verify repository listing contains <repo_name>" do |repo_name|
-  assert_true package_repository_page.package_repo_listed? repo_name
+  package_repository_page.assert_repo_listed(repo_name)
 end
 
 step "Verify repository listing does not contains <repo_name>" do |repo_name|
-  assert_false package_repository_page.package_repo_listed? repo_name
+  package_repository_page.assert_repo_not_listed(repo_name)
 end
 
 step "Click on <repo_name> in repository listing" do |repo_name|
@@ -99,11 +99,11 @@ end
 
 step "Verify package <pkg_name> exists for repo <repo_name>" do |pkg_name, repo_name|
   package_repository_page.toggle_repo_panel(repo_name)
-  assert_not_equal package_repository_page.find_package_panel(pkg_name), nil
+  package_repository_page.assert_package_listed(pkg_name)
 end
 
 step "Verify package <pkg_name> does not exists" do |pkg_name|
-  assert_equal package_repository_page.find_package_panel(pkg_name), nil
+  package_repository_page.assert_package_not_listed(pkg_name)
 end
 
 step "Verify message <msg> for package repo spa" do |msg|
@@ -155,6 +155,6 @@ step 'Verify error message on package repo page <msg>' do |msg|
 end
 
 step 'Verify connection to package repository is successful with message <msg>' do |msg|
-  connection_ok_msg = package_repository_page.connection_ok_msg
-  assert_includes connection_ok_msg, msg, "Expected '#{msg}' to be a part of '#{connection_ok_msg}'"
+  package_repository_page.check_connection_button.click
+  package_repository_page.msg.assert_text(msg)
 end

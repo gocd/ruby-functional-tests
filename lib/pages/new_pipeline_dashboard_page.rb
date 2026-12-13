@@ -564,7 +564,7 @@ module Pages
 
     def stage_overview_rerun_stage
       page.find("[data-test-id='Repeat-icon']").click
-      sleep 6 # Wait for refresh :-(
+      page.assert_selector("[data-test-id='Cancel Stage-icon']", wait: 15) # wait for the rerun to show as in progress
     end
 
     def stage_overview_cancel_stage

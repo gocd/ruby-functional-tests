@@ -101,5 +101,8 @@ end
 
 after_scenario do
   app_base_page.logout
+  # The logout page redirects to the login page via a 5s JS timer. Navigate away so that timer can't fire and hijack
+  # the next scenario's first browser navigation (often ~5s later due to config reload sleeps in setup)
+  Capybara.page.driver.browser.navigate.to('about:blank')
   basic_configuration.reset_config
 end

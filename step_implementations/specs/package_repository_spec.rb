@@ -107,7 +107,7 @@ step "Verify package <pkg_name> does not exists" do |pkg_name|
 end
 
 step "Verify message <msg> for package repo spa" do |msg|
-  assert_equal msg, package_repository_page.msg.text
+  package_repository_page.msg(exact_text: msg) # waits for the expected message, rather than reading any stale one
 end
 
 step "Clone package repository <pkg_repo>" do |pkg_repo|

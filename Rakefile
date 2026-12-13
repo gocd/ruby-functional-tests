@@ -82,11 +82,18 @@ end
 
 identifiers = {server: '-Dgo.gauge.server=true', agent: '-Dgo.gauge.agent=true', gauge: 'go_gauge'}
 
+# JVM system properties (-D...) only appear on the process command line; go_gauge is an environment variable that Gauge
+# exports to its runner from env/default/default.properties
+def matches_identifier?(process, identifier)
+  return false if process.pid == Process.pid
+  identifier.start_with?('-D') ? process.cmdline.to_s.include?(identifier) : process.environ.to_h.key?(identifier)
+end
+
 identifiers.each do |package, process_argument|
   namespace package do
     desc "Kill the #{package} identified using #{process_argument}"
     task :kill do
-      while (process = ProcTable.ps.find { |each_process| each_process.environ[process_argument] })
+      while (process = ProcTable.ps.find { |each_process| matches_identifier?(each_process, process_argument) })
         $stderr.puts "Found PID(#{process.pid}) matching #{process_argument}"
         if OS.windows?
           sh("TASKKILL /PID #{process.pid}")

@@ -51,6 +51,9 @@ end
 
 Capybara.configure do |config|
   config.save_path = 'screenshots'
+  # Capybara's "rapid" mode (default for values > 30 chars) appends the middle of the value via JS without firing an
+  # input event, so a Mithril redraw can reset the input to its model value, losing those characters. Always type instead.
+  config.default_set_options = { rapid: false }
 end
 
 Capybara.register_driver :selenium do |app|

@@ -73,11 +73,11 @@ step 'Verify only on changes checkbox is enabled' do
 end
 
 step 'Enter <timer> for cron time specifier' do |timer|
-  pipeline_settings_page.cron_timer.set(timer, rapid: false)
+  pipeline_settings_page.cron_timer.set(timer)
 end
 
 step 'Enter <label> for label template' do |label|
-  pipeline_settings_page.label_template.set(label, rapid: false)
+  pipeline_settings_page.label_template.set(label)
 end
 
 step 'Select onlyOnChanges flag to trigger pipeline only on new material' do
@@ -90,7 +90,7 @@ end
 
 step 'Set pipeline and stage as <stage_name>' do |stage|
   values = new_pipeline_dashboard_page.interpolate_from_scenario_state(stage).split(':')
-  pipeline_settings_page.pipeline_name.set(values[0], rapid: false)
+  pipeline_settings_page.pipeline_name.set(values[0])
   pipeline_settings_page.stage_name.select values[1]
 end
 
@@ -171,7 +171,7 @@ step 'Add new stage' do
 end
 
 step 'Set cron field as <cron> and validate message as <message>' do |cron, message|
-  pipeline_settings_page.cron_timer.set(cron, rapid: false)
+  pipeline_settings_page.cron_timer.set(cron)
   general_settings_page.global_save.click
   values = message.split(':')
   if values[0] === "Error"

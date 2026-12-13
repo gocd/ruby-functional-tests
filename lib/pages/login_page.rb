@@ -27,8 +27,8 @@ module Pages
     load_validation { has_username? }
 
     def signin(user, pwd = 'badger')
-      username.set(user, rapid: false)
-      password.set(pwd, rapid: false)
+      username.set(user)
+      password.set(pwd)
       page.find('button', text: 'Sign in').click
     end
 

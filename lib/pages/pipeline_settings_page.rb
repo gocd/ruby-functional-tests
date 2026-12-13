@@ -66,11 +66,11 @@ module Pages
     end
 
     def set_project_path(path)
-      project_path(wait: 10).set(path, rapid: false)
+      project_path(wait: 10).set(path)
     end
 
     def set_material_url(url)
-      page.find('input[data-test-id="form-field-input-repository-url"]').set(url, rapid: false)
+      page.find('input[data-test-id="form-field-input-repository-url"]').set(url)
     end
 
     def select_add_new_material(type)
@@ -87,7 +87,7 @@ module Pages
       page.all('dt')
           .find {|element| element.text === "Advanced Settings"}
           .click
-      page.find("input[data-test-id='form-field-input-denylist']").set(denylist, rapid: false)
+      page.find("input[data-test-id='form-field-input-denylist']").set(denylist)
     end
 
     def only_on_changes_checkbox_disabled?
@@ -163,14 +163,14 @@ module Pages
       page.all('dt')
           .find {|element| element.text === "Advanced Settings"}
           .click
-      material_name.set(mat_name, rapid: false)
+      material_name.set(mat_name)
     end
 
     def set_destination_dir(destination)
       page.all('dt')
           .find {|element| element.text === "Advanced Settings"}
           .click
-      material_dest_directory.set(destination, rapid: false)
+      material_dest_directory.set(destination)
     end
 
     def save_material

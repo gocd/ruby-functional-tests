@@ -86,19 +86,19 @@ step 'Check plugin with identifier <plugin_id> status report renders correctly' 
 end
 
 step 'Set GoServer URL as <url>' do |url|
-  plugins_spa_page.go_server_url.set(app_base_page.interpolate_from_scenario_state(url), rapid: false)
+  plugins_spa_page.go_server_url.set(app_base_page.interpolate_from_scenario_state(url))
 end
 
 step 'Set auto register timeout as <timeout>' do |timeout|
-  plugins_spa_page.auto_register_timeout.set(timeout, rapid: false)
+  plugins_spa_page.auto_register_timeout.set(timeout)
 end
 
 step 'Set max containers as <max_containers>' do |max_containers|
-  plugins_spa_page.max_docker_containers.set(max_containers, rapid: false)
+  plugins_spa_page.max_docker_containers.set(max_containers)
 end
 
 step 'Set docker URI as <uri>' do |uri|
-  plugins_spa_page.docker_uri.set(uri, rapid: false)
+  plugins_spa_page.docker_uri.set(uri)
 end
 
 step 'Save plugin settings' do |_tmp|

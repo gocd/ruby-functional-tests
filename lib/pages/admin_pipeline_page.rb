@@ -43,8 +43,8 @@ module Pages
 
     def clone_pipeline(source_pipeline_name, new_pipeline_name, pipeline_group_name)
       click_on_clone_link_for(source_pipeline_name)
-      input_new_pipeline_name.set(new_pipeline_name, rapid: false)
-      input_pipeline_group_name.set(pipeline_group_name, rapid: false)
+      input_new_pipeline_name.set(new_pipeline_name)
+      input_pipeline_group_name.set(pipeline_group_name)
       button_clone.click(wait: 10)
     end
 
@@ -258,7 +258,7 @@ module Pages
     end
 
     def enter_template_name(name)
-      page.find("[data-test-id='form-field-input-new-template-name']").set(name, rapid: false)
+      page.find("[data-test-id='form-field-input-new-template-name']").set(name)
     end
 
     def set_group_name(grp_name)
@@ -276,7 +276,7 @@ module Pages
 
     def add_user_permissions(user, type)
       add_user_permission.click
-      users_permissions.all("input[data-test-id='user-name']").last.set(user, rapid: false)
+      users_permissions.all("input[data-test-id='user-name']").last.set(user)
       users_permissions.all("input[data-test-id='#{type}-permission']").last.set(true)
     end
 
@@ -290,7 +290,7 @@ module Pages
 
     def add_role_permissions(role, type)
       add_role_permission.click
-      roles_permissions.all("input[data-test-id='role-name']").last.set(role, rapid: false)
+      roles_permissions.all("input[data-test-id='role-name']").last.set(role)
       roles_permissions.all("input[data-test-id='#{type}-permission']").last.set(true)
     end
 

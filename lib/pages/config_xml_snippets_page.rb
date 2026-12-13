@@ -43,7 +43,7 @@ module Pages
 
     def replace_in_config(replace, replace_with)
       new_context = content_container_for_edit.value.gsub "#{replace}", replace_with
-      content_container_for_edit.set(new_context, rapid: false)
+      content_container_for_edit.set(new_context)
     end
 
     def replace_in_config_and_save(replace, replace_with)

@@ -27,7 +27,7 @@ module Pages
     def change_config_to_conflict
       content_textarea = page.find('#content')
       new_content = content_textarea.value.gsub('replace-job', 'replace-job-conflict')
-      content_textarea.set(new_content, rapid: false)
+      content_textarea.set(new_content)
     end
 
     def verify_split_appears
@@ -41,7 +41,7 @@ module Pages
                    \n <tasks>\n <exec command="ls"/>\n </tasks>\n </job>\n </jobs>\n </stage>\n </pipeline>\n </pipelines>)
       content_textarea = page.find('#content')
       new_content = content_textarea.value.sub("</pipelines>", downstream)
-      content_textarea.set(new_content, rapid: false)
+      content_textarea.set(new_content)
     end
 
     def post_validation_error_message_exist?(message)

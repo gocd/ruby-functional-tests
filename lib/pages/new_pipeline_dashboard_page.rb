@@ -66,7 +66,7 @@ module Pages
     def pause_pipeline(reason)
       (pipeline_name text: scenario_state.self_pipeline)
         .ancestor('.pipeline').find('.pipeline_btn.pause').click
-      page.find('.modal-body').find('input').set(reason, rapid: false)
+      page.find('.modal-body').find('input').set(reason)
       page.find('.modal-buttons').find('button', text: 'OK').click
     end
 
@@ -389,7 +389,7 @@ module Pages
 
     def set_revision_to_trigger_with(material_name, identifier)
       page.find('.material-name', text: material_name).click
-      page.find('.material-revision-search').set(scenario_state.material_revision(identifier), rapid: false)
+      page.find('.material-revision-search').set(scenario_state.material_revision(identifier))
       sleep 1
     end
 
@@ -427,7 +427,7 @@ module Pages
 
     def override_secure_env_variable(secure_env_variable_key, secure_env_variable_value)
       environment_variables_secure_key_value.find('dt', text: secure_env_variable_key.to_s, exact_text: true).sibling('.value').find('a', text: 'Override').click
-      environment_variables_secure_key_value.find('dt', text: secure_env_variable_key.to_s, exact_text: true).sibling('.value').find('input').set(secure_env_variable_value, rapid: false)
+      environment_variables_secure_key_value.find('dt', text: secure_env_variable_key.to_s, exact_text: true).sibling('.value').find('input').set(secure_env_variable_value)
     end
 
     def change_variable_to(key, value)

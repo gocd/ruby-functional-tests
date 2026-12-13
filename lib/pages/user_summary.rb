@@ -138,7 +138,7 @@ module Pages
         select_user(user)
       end
       page.find('button', text: 'Roles').click
-      page.find("input[placeholder='Add role']").set(new_role, rapid: false)
+      page.find("input[placeholder='Add role']").set(new_role)
       page.find('button', text: 'Add').click
       page.find('button', text: 'Apply').click
     end

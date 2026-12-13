@@ -23,7 +23,7 @@ step "Click on add scm" do
 end
 
 step "Enter scm name as <scm_name>" do |scm_name|
-  pluggable_scm_page.scm_name.set(scm_name, rapid: false)
+  pluggable_scm_page.scm_name.set(scm_name)
 end
 
 step "Select scm <scm_plugin> plugin" do |scm_plugin|
@@ -31,7 +31,7 @@ step "Select scm <scm_plugin> plugin" do |scm_plugin|
 end
 
 step "Enter scm url as <scm_url>" do |scm_url|
-  pluggable_scm_page.scm_url.set(scm_url, rapid: false)
+  pluggable_scm_page.scm_url.set(scm_url)
 end
 
 step "Save scm" do
@@ -88,6 +88,6 @@ step 'Create dummy git repo' do
 end
 
 step "Set scm username as <username> and password as <password>" do |username,password|
-  pluggable_scm_page.scm_username.set(username, rapid: false)
-  pluggable_scm_page.scm_password.set(password, rapid: false)
+  pluggable_scm_page.scm_username.set(username)
+  pluggable_scm_page.scm_password.set(password)
 end

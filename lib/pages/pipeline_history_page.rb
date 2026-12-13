@@ -54,7 +54,7 @@ module Pages
     end
 
     def search_given_pipeline(search_string)
-      filter_history.set(search_string, rapid: false)
+      filter_history.set(search_string)
       sleep 6 # Wait for the search to debounce and results to be displayed
     end
 

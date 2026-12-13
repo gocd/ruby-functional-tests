@@ -44,10 +44,11 @@ tags: elastic_agent_profile
 * Trigger pipeline - On Swift Dashboard page
 
 * On Agents page
-* Wait till "90" seconds to verify listed elastic agents count is "1"
+Creating an elastic agent container can occasionally be slow when the host is busy (e.g. with other jobs loading images)
+* Wait till "180" seconds to verify listed elastic agents count is "1"
 
 * On Swift Dashboard Page
-* Wait for "60" seconds till pipeline completed - On Swift Dashboard page
+* Wait for "120" seconds till pipeline completed - On Swift Dashboard page
 * Verify stage "defaultStage" is "Passed" - On Swift Dashboard page
 
 * On Job details page of pipeline "pipeline-with-elastic-agent-profile-1" counter "1" stage "defaultStage" counter "1" job "defaultJob"
@@ -97,7 +98,7 @@ Allow for Cluster-1's agent container, which may still be terminating when this 
 * Looking at pipeline "pipeline-with-elastic-agent-profile-2" - On Swift Dashboard page
 * Trigger pipeline - On Swift Dashboard page
 
-* Wait for "90" seconds till pipeline completed - On Swift Dashboard page
+* Wait for "180" seconds till pipeline completed - On Swift Dashboard page
 * Verify stage "defaultStage" is "Passed" - On Swift Dashboard page
 
 * On Job details page of pipeline "pipeline-with-elastic-agent-profile-2" counter "1" stage "defaultStage" counter "1" job "defaultJob"

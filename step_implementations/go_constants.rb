@@ -65,6 +65,7 @@ class GoConstants
     -Dcruise.produce.build.cause.delay=1000
     -Dmaterial.update.idle.interval=1000
     -Dcruise.agent.service.refresh.interval=5000
+    -Dgo.spa.refresh.interval=2000
     -Dagent.connection.timeout=50
     -Dcruise.unresponsive.job.warning=1
     -Dgocd.server.logback.debug=true

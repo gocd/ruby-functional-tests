@@ -86,10 +86,7 @@ end
 step 'Verify users <users> are assigned role <roles>' do |users, roles|
   expected_roles = roles.split(',').collect(&:strip)
   users.split(',').each do |user|
-    actual_roles = user_summary_page.get_user_roles(user.strip)
-    expected_roles.each do |role|
-      assert_includes actual_roles, role
-    end
+    user_summary_page.assert_user_roles(user.strip, expected_roles)
   end
 end
 
@@ -127,7 +124,7 @@ end
 
 step 'Verify users <users> does not have the role <roles>' do |users, roles|
   users.split(',').each do |user|
-    assert_not_includes user_summary_page.get_user_roles(user), roles
+    user_summary_page.assert_user_roles(user.strip, roles.split(',').collect(&:strip), assigned: false)
   end
 end
 

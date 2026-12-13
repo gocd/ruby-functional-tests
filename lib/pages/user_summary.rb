@@ -133,13 +133,31 @@ module Pages
       (username text: user, exact_text: true).ancestor("[data-test-id='user-row']").find("[data-test-id='user-roles']").text
     end
 
+    # Each role (GoCD or plugin) is rendered as its own span, inside the cell's and the role list's wrapper spans
+    def user_role_names(user)
+      (username text: user, exact_text: true).ancestor("[data-test-id='user-row']")
+        .all("[data-test-id='user-roles'] > span > span > span").map { |role| role.text.strip }
+    end
+
+    # Applying roles re-fetches and re-renders the user list, so wait for the roles to (no longer) show up
+    def assert_user_roles(user, roles, assigned: true, timeout: 15)
+      page.document.synchronize(timeout) do
+        actual = user_role_names(user)
+        mismatched = assigned ? roles - actual : roles & actual
+        raise Capybara::ExpectationNotMet, "User #{user} roles #{actual} #{assigned ? 'missing' : 'still include'} #{mismatched}" unless mismatched.empty?
+      end
+    end
+
     def add_new_roles_to_users(new_role, users)
       users.split(',').each do |user|
         select_user(user)
       end
       page.find('button', text: 'Roles').click
       page.find("input[placeholder='Add role']").set(new_role)
-      page.find('button', text: 'Add').click
+      wait_for_redraw # the Add button is only enabled, and bound to the typed name, once re-rendered
+      page.find_button('Add', disabled: false).click
+      # Adding creates the role asynchronously, then adds it (selected) to the list Apply sends; wait for that first
+      page.assert_selector("[data-test-id='form-field-input-#{new_role}']", wait: 15)
       page.find('button', text: 'Apply').click
     end
 

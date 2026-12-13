@@ -41,6 +41,12 @@ module Pages
       end
     end
 
+    # Mithril batches redraws into the next animation frame, so after typing, the rendered state (enabled buttons, handlers
+    # bound to the typed value) can lag behind the DOM input. Our callback runs after any frame callbacks already queued.
+    def wait_for_redraw
+      page.evaluate_async_script('requestAnimationFrame(() => requestAnimationFrame(arguments[0]))')
+    end
+
     def resize
       page.driver.browser.manage.window.resize_to(1240, 1024)
     end

@@ -5,8 +5,8 @@ Setup of contexts
 
 * Secure Configuration - setup
 * Login as "admin" - setup
-* Using pipeline "P2" - setup
-* With "2" live agents - setup
+* Using pipeline "pipeline-run-till-file-exits" - setup
+* With "1" live agents - setup
 * Capture go state "DashboardStageOverviewHeader" - setup
 
 DashboardStageOverviewHeader
@@ -14,13 +14,13 @@ DashboardStageOverviewHeader
 
 tags: stage-overview, UI, refresh
 
-* Looking at pipeline "P2" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
 * Trigger pipeline - On Swift Dashboard page
 * Create a "stopjob" file and validate pipeline completed
 * Verify stage "defaultStage" is "Passed" for counter "1" with pipeline label "1" - On Swift Dashboard page
 
 * Open stage overview for stage "defaultStage" - On Swift Dashboard page
-* Verify stage overview has header "P2" "1" "defaultStage" "1"
+* Verify stage overview has header "pipeline-run-till-file-exits" "1" "defaultStage" "1"
 * Verify stage overview renders stage triggered by "admin"
 * Verify stage overview renders triggered by time and duration
 * Verify stage overview renders rerun stage button in enabled state
@@ -29,17 +29,17 @@ tags: stage-overview, UI, refresh
 * Go to stage settings page from stage overview and verify page url for stage "defaultStage"
 
 * On Swift Dashboard Page
-* Looking at pipeline "P2" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
 * Open stage overview for stage "defaultStage" - On Swift Dashboard page
 
 * Go to stage details page from stage overview and verify page url for stage "defaultStage" "1"
 
 * On Swift Dashboard Page
-* Looking at pipeline "P2" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
 * Open stage overview for stage "defaultStage" - On Swift Dashboard page
 
 * Rerun stage from stage overview
-* Verify stage overview has header "P2" "1" "defaultStage" "2"
+* Verify stage overview has header "pipeline-run-till-file-exits" "1" "defaultStage" "2"
 
 * Verify stage overview renders cancel stage button in enabled state
 
@@ -51,16 +51,16 @@ tags: stage-overview, UI, refresh
 * Go to stage details page from stage overview and verify page url for stage "defaultStage" "2"
 
 * On Swift Dashboard Page
-* Looking at pipeline "P2" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
 * Open stage overview for stage "defaultStage" - On Swift Dashboard page
 
 
 * Logout and login as "view"
 * On Swift Dashboard Page
-* Looking at pipeline "P2" - On Swift Dashboard page
+* Looking at pipeline "pipeline-run-till-file-exits" - On Swift Dashboard page
 
 * Open stage overview for stage "defaultStage" - On Swift Dashboard page
-* Verify stage overview has header "P2" "1" "defaultStage" "2"
+* Verify stage overview has header "pipeline-run-till-file-exits" "1" "defaultStage" "2"
 * Verify stage overview renders stage triggered by "admin"
 * Verify stage overview renders triggered by time and duration
 * Verify stage overview renders rerun stage button in disabled state
@@ -71,4 +71,4 @@ tags: stage-overview, UI, refresh
 Teardown of contexts
 ____________________
 * Capture go state "DashboardStageOverviewHeader" - teardown
-* With "2" live agents - teardown
+* With "1" live agents - teardown

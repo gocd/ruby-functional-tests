@@ -600,9 +600,10 @@
     </authorization>
     <pipeline name="pipeline-with-elastic-agent-profile-1">
       <materials>
-        <git url="https://github.com/gocd/ruby-functional-tests.git" shallowClone="true" dest="git" materialName="git" autoUpdate="true"/>
+        <git url="material-for-pipeline-with-elastic-agent-profile-1" dest="git" materialName="git" autoUpdate="false"/>
       </materials>
-      <stage name="defaultStage">
+      <!-- Job only reports its elastic cluster, so skip checkout; elastic containers cannot see local material repos -->
+      <stage name="defaultStage" fetchMaterials="false">
         <approval type="manual" />
         <jobs>
           <job name="defaultJob">
@@ -619,9 +620,10 @@
     </pipeline>
     <pipeline name="pipeline-with-elastic-agent-profile-2">
       <materials>
-        <git url="https://github.com/gocd/ruby-functional-tests.git" shallowClone="true" dest="git" materialName="git" autoUpdate="true"/>
+        <git url="material-for-pipeline-with-elastic-agent-profile-2" dest="git" materialName="git" autoUpdate="false"/>
       </materials>
-      <stage name="defaultStage">
+      <!-- Job only reports its elastic cluster, so skip checkout; elastic containers cannot see local material repos -->
+      <stage name="defaultStage" fetchMaterials="false">
         <approval type="manual" />
         <jobs>
           <job name="defaultJob">

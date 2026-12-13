@@ -4,7 +4,7 @@ ElasticProfiles
 Setup of contexts
 * Secure Configuration - setup
 * Login as "admin" - setup
-* Using pipeline with specific material "pipeline-with-elastic-agent-profile-1, pipeline-with-elastic-agent-profile-2" - setup
+* Using pipeline "pipeline-with-elastic-agent-profile-1, pipeline-with-elastic-agent-profile-2" - setup
 * Capture go state "ElasticProfiles" - setup
 
 ElasticProfiles

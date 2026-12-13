@@ -70,9 +70,21 @@ task :clean_test do
   mkdir_p 'target'
 end
 
+# The local installers build directory can hold zips from several earlier builds, so prefer the one matching the version
+# of the latest build, falling back to the most recently built zip.
+def latest_development_zip(package)
+  distributions = File.join('..', GO_SERVER_DIRNAME, 'installers', 'target', 'distributions')
+  version_file = File.join(distributions, 'meta', 'version.json')
+  if File.exist?(version_file)
+    zip = File.join(distributions, 'zip', "go-#{package}-#{JSON.parse(File.read(version_file))['go_full_version']}.zip")
+    return zip if File.exist?(zip)
+  end
+  Dir[File.join(distributions, 'zip', "go-#{package}*.zip")].max_by { |f| File.mtime(f) }
+end
+
 zips = %w[server agent].each_with_object({}) do |package, accumulator|
   accumulator[package] = if DEVELOPMENT_MODE
-                           Dir[File.join('..', GO_SERVER_DIRNAME, 'installers', 'target', 'distributions', 'zip', "go-#{package}*.zip")].first
+                           latest_development_zip(package)
                          else
                            Dir[File.join('target', 'zip', "go-#{package}*.zip")].first
                          end
@@ -124,6 +136,7 @@ zips.each do |package, file|
   namespace package do
     desc "extract out #{package}"
     task :prepare do
+      raise "Could not find a go-#{package} zip to extract" unless file
       sh("unzip -q -o #{file} -d target")
       if package == 'server'
         mkdir_p "target/go-server-#{go_version}/config"

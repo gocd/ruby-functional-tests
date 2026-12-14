@@ -58,9 +58,11 @@ module Pages
       wait_for_form_save("[data-test-id='save-cluster-profile']")
     end
 
+    # Expects the save to succeed. The wizard doesn't clear an alert from an earlier failed save when saving again, so
+    # (unlike wait_for_form_save) an alert can't be taken to mean the save has completed; wait for the wizard to close.
     def save_elastic_agent_profile_and_wait
       save_elastic_agent_profile
-      wait_for_form_save("[data-test-id='finish']")
+      page.assert_no_selector("[data-test-id='finish']", wait: 30)
     end
 
     def save_elastic_agent_profile

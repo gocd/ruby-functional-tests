@@ -64,10 +64,17 @@ module Pages
       page.find('[data-test-id="button-ok"]', text: "Save").click
     end
 
-    # Deleting is asynchronous, and the list is only re-rendered once it is re-fetched afterwards, so wait for it to go
+    # The page shows only a spinner while re-fetching (e.g. after a delete), which lists no repos either, so only accept
+    # a repo being absent once the page has (re-)loaded, which is when its title is shown.
     def does_not_contain_repo(repo)
-      assert_true page.has_no_selector?(:xpath, collapse_header_xpath('config-repo-header', repo), wait: LIST_WAIT),
-                  "Config repo #{repo} still listed. Listed: #{find_all_config_repos}"
+      loaded = "[data-test-id='title']"
+      page.document.synchronize(LIST_WAIT) do
+        unless page.has_selector?(loaded, wait: 0) &&
+               page.has_no_selector?(:xpath, collapse_header_xpath('config-repo-header', repo), wait: 0) &&
+               page.has_selector?(loaded, wait: 0)
+          raise Capybara::ExpectationNotMet, "Config repo #{repo} still listed, or the page is still loading. Listed: #{find_all_config_repos}"
+        end
+      end
     end
 
     def click_delete_config_repo(repo)
@@ -75,8 +82,10 @@ module Pages
       panel_header.find('[data-test-id="config-repo-delete"]').click
     end
 
+    # Deleting is asynchronous; the page then re-fetches the repos, showing the result once they are listed again
     def click_confirm_delete
       confirm_delete.click
+      page.assert_selector("[data-test-id='flash-message-success'], [data-test-id='flash-message-alert']", wait: 30)
     end
 
     def enter_config_repo_name(name)

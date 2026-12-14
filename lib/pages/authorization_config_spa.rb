@@ -60,38 +60,26 @@ module Pages
       check_connection.click
     end
 
-    def has_auth_config(id)
-      return find_collapsable_header(id) != nil
+    def has_auth_config?(id)
+      page.has_selector?(:xpath, collapse_header_xpath('key-value-value-id', id), wait: LIST_WAIT)
     end
 
     def delete_auth_config(id)
-      selected_header = find_collapsable_header(id)
-      if (selected_header)
-        selected_header.find("button[data-test-id='auth-config-delete']").click
-      end
+      auth_config_header(id).find("button[data-test-id='auth-config-delete']").click
     end
 
     def edit_auth_config(id)
-      selected_header = find_collapsable_header(id)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='auth-config-edit']").click
-      end
+      auth_config_header(id).find("button[data-test-id='auth-config-edit']").click
     end
 
     def clone_auth_config(id)
-      selected_header = find_collapsable_header(id)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='auth-config-clone']").click
-      end
+      auth_config_header(id).find("button[data-test-id='auth-config-clone']").click
     end
 
     private
 
-    def find_collapsable_header(id)
-      selected_header = page.all("div[data-test-id='collapse-header']")
-                            .find {|widget| widget.find("span[data-test-id='key-value-value-id']").text === id}
+    def auth_config_header(id)
+      page.find(:xpath, collapse_header_xpath('key-value-value-id', id), wait: LIST_WAIT)
     end
   end
 end

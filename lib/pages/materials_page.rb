@@ -28,8 +28,7 @@ module Pages
       if selected_header
         selected_header.find("button[data-test-id='show-usages']").click
 
-        page.all('td:first-child')
-            .map(&:text)
+        texts_of('td:first-child')
       end
     end
 
@@ -87,8 +86,7 @@ module Pages
     private
 
     def find_collapsible_header(material_name)
-      page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find('h4[data-test-id="material-type"]').text === material_name}
+      page.find(:xpath, collapse_header_xpath('material-type', material_name), wait: LIST_WAIT)
     end
   end
 end

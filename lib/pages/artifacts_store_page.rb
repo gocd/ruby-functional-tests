@@ -60,40 +60,35 @@ module Pages
       page.find("div[data-test-id='collapse-header']").click
     end
 
-    def has_artifact_store(artifact_store_id)
-      page.all("span[data-test-id='key-value-value-id']")
-          .find {|widget| widget.text === artifact_store_id} != nil
+    def has_artifact_store?(artifact_store_id)
+      page.has_selector?(:xpath, artifact_store_header_xpath(artifact_store_id), wait: LIST_WAIT)
+    end
+
+    def has_no_artifact_store?(artifact_store_id)
+      page.has_no_selector?(:xpath, artifact_store_header_xpath(artifact_store_id), wait: LIST_WAIT)
     end
 
     def edit_artifact_store(artifact_store_id)
-      selected_header = find_collapsable_header(artifact_store_id)
-
-      if selected_header
-        selected_header.find("button[data-test-id='artifact-store-edit']").click
-      end
+      artifact_store_header(artifact_store_id).find("button[data-test-id='artifact-store-edit']").click
     end
 
     def clone_artifact_store(artifact_store_id)
-      selected_header = find_collapsable_header(artifact_store_id)
-
-      if selected_header
-        selected_header.find("button[data-test-id='artifact-store-clone']").click
-      end
+      artifact_store_header(artifact_store_id).find("button[data-test-id='artifact-store-clone']").click
     end
 
     def delete_artifact_store(artifact_store_id)
-      selected_header = find_collapsable_header(artifact_store_id)
-
-      if selected_header
-        selected_header.find("button[data-test-id='artifact-store-delete']").click
-      end
+      artifact_store_header(artifact_store_id).find("button[data-test-id='artifact-store-delete']").click
     end
 
     private
 
-    def find_collapsable_header(artifact_store_id)
-      page.all("div[data-test-id='collapse-body'] div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("span[data-test-id='key-value-value-id']").text === artifact_store_id}
+    def artifact_store_header(artifact_store_id)
+      page.find(:xpath, artifact_store_header_xpath(artifact_store_id), wait: LIST_WAIT)
+    end
+
+    # stores are listed within the panel for their plugin
+    def artifact_store_header_xpath(artifact_store_id)
+      collapse_header_xpath('key-value-value-id', artifact_store_id, within: "//div[@data-test-id='collapse-body']")
     end
   end
 end

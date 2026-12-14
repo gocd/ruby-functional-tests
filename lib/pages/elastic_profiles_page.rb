@@ -46,7 +46,6 @@ module Pages
     element :k8s_config_properties, "#properties"
     element :error_flash_message, "div[data-test-id='flash-message-alert']"
 
-    LIST_WAIT = 15 # the profile list is re-fetched and re-rendered after each save, which can be slow on a busy host
 
     def save_cluster_profile
       save_cluster_profile_btn.click

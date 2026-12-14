@@ -47,11 +47,11 @@ step 'Verify flash message for role <message>' do |message|
 end
 
 step "Verify if role <role_name> is added" do |role_name|
-  assert_true role_config_page.has_role(role_name)
+  assert_true role_config_page.has_role?(role_name)
 end
 
 step "Verify if role <role_name> is not present" do |role_name|
-  assert_false role_config_page.has_role(role_name)
+  assert_true role_config_page.has_no_role?(role_name)
 end
 
 step 'Edit role <role_name>' do |role_name|

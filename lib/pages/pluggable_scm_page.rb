@@ -33,8 +33,7 @@ module Pages
     load_validation { load_check(has_add_scm_button?) }
 
     def scm_labels
-      page.all("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']")
-          .collect(&:text)
+      texts_of("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']")
     end
 
     def open_scm_config(scm_name)
@@ -73,14 +72,7 @@ module Pages
     private
 
     def find_collapsible_header(name)
-      page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("span[data-test-id='key-value-value-name']").text === name}
-    end
-
-    def find_collapsible_body(name)
-      panel = page.all("div[data-test-id='pluggable-scm-panel']")
-                  .find {|widget| widget.find("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']").text === name}
-      panel.find("div[data-test-id='collapse-body']")
+      page.find(:xpath, collapse_header_xpath('key-value-value-name', name), wait: LIST_WAIT)
     end
 
   end

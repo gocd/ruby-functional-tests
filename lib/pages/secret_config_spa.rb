@@ -60,30 +60,23 @@ module Pages
     end
 
     def has_secret_config(id)
-      find_collapsible_header(id) != nil
+      page.has_selector?(:xpath, collapse_header_xpath('key-value-value-id', id), wait: LIST_WAIT)
+    end
+
+    def has_no_secret_config?(id)
+      page.has_no_selector?(:xpath, collapse_header_xpath('key-value-value-id', id), wait: LIST_WAIT)
     end
 
     def delete_secret_config(secret_config_id)
-      selected_header = find_collapsible_header(secret_config_id)
-      if (selected_header)
-        selected_header.find("button[data-test-id='secret-config-delete']").click
-      end
+      find_collapsible_header(secret_config_id).find("button[data-test-id='secret-config-delete']").click
     end
 
     def edit_secret_config(secret_config_id)
-      selected_header = find_collapsible_header(secret_config_id)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='secret-config-edit']").click
-      end
+      find_collapsible_header(secret_config_id).find("button[data-test-id='secret-config-edit']").click
     end
 
     def clone_secret_config(secret_config_id)
-      selected_header = find_collapsible_header(secret_config_id)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='secret-config-clone']").click
-      end
+      find_collapsible_header(secret_config_id).find("button[data-test-id='secret-config-clone']").click
     end
 
     def add_rule(directive, type, resource)
@@ -100,8 +93,7 @@ module Pages
     private
 
     def find_collapsible_header(id)
-      page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("span[data-test-id='key-value-value-id']").text === id}
+      page.find(:xpath, collapse_header_xpath('key-value-value-id', id), wait: LIST_WAIT)
     end
 
   end

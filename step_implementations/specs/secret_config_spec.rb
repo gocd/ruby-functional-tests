@@ -57,7 +57,7 @@ step 'Edit secret config <secret_config>' do |secret_config|
 end
 
 step 'Verify if secret config <secret_config> is not present' do |secret_config|
-  assert_false secret_management_page.has_secret_config(secret_config)
+  assert_true secret_management_page.has_no_secret_config?(secret_config)
 end
 
 step 'Delete secret config <secret_config>' do |secret_config|

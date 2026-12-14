@@ -121,18 +121,15 @@ module Pages
     end
 
     def find_collapsible_header(id)
-      page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("h4[data-test-id='config-repo-header']").text === id}
+      page.find(:xpath, collapse_header_xpath('config-repo-header', id), wait: LIST_WAIT)
     end
 
     def find_collapsible_panel(id)
-      page.all("div[data-test-id='config-repo-details-panel']")
-          .find {|widget| widget.find("h4[data-test-id='config-repo-header']").text === id}
+      page.find(:xpath, "//div[@data-test-id='config-repo-details-panel'][.//*[@data-test-id='config-repo-header'][normalize-space(.)='#{id}']]", wait: LIST_WAIT)
     end
 
     def find_all_config_repos
-      page.all('[data-test-id="config-repo-header"]')
-          .collect(&:text)
+      texts_of('[data-test-id="config-repo-header"]')
     end
   end
 end

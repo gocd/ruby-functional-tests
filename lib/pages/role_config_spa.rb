@@ -65,31 +65,24 @@ module Pages
       save.click
     end
 
-    def has_role(role_name)
-      return find_collapsable_header(role_name) != nil
+    def has_role?(role_name)
+      page.has_selector?(:xpath, collapse_header_xpath('key-value-value-name', role_name), wait: LIST_WAIT)
+    end
+
+    def has_no_role?(role_name)
+      page.has_no_selector?(:xpath, collapse_header_xpath('key-value-value-name', role_name), wait: LIST_WAIT)
     end
 
     def delete_role(role_name)
-      selected_header = find_collapsable_header(role_name)
-      if (selected_header)
-        selected_header.find("button[data-test-id='role-delete']").click
-      end
+      role_header(role_name).find("button[data-test-id='role-delete']").click
     end
 
     def edit_role(role_name)
-      selected_header = find_collapsable_header(role_name)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='role-edit']").click
-      end
+      role_header(role_name).find("button[data-test-id='role-edit']").click
     end
 
     def clone_role(role_name)
-      selected_header = find_collapsable_header(role_name)
-
-      if (selected_header)
-        selected_header.find("button[data-test-id='role-clone']").click
-      end
+      role_header(role_name).find("button[data-test-id='role-clone']").click
     end
 
     def add_permission
@@ -113,9 +106,8 @@ module Pages
 
     private
 
-    def find_collapsable_header(name)
-      page.all("div[data-test-id='collapse-header']")
-          .find {|widget| widget.find("span[data-test-id='key-value-value-name']").text === name}
+    def role_header(role_name)
+      page.find(:xpath, collapse_header_xpath('key-value-value-name', role_name), wait: LIST_WAIT)
     end
 
   end

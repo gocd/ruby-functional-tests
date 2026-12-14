@@ -30,6 +30,22 @@ module Pages
       [false, "#{self.class.name} not loaded; browser is at #{page.current_url} (title: #{page.title.inspect})"]
     end
 
+    # Lists are re-fetched and re-rendered after each change, which can be slow on a busy CI host
+    LIST_WAIT = 15
+
+    # A single query for the collapsible panel header containing an element with the given test id and exact text. As
+    # one query, Capybara can simply re-run it if the list is re-rendered (e.g. by the SPA's periodic refresh), rather
+    # than failing on stale elements when iterating over separately found headers.
+    def collapse_header_xpath(value_test_id, value, within: '')
+      "#{within}//div[@data-test-id='collapse-header'][.//*[@data-test-id='#{value_test_id}'][normalize-space(.)='#{value}']]"
+    end
+
+    # The texts of all elements matching the selector. Retried as a whole if the list is re-rendered while reading them,
+    # which would otherwise fail on stale elements.
+    def texts_of(selector, within: page)
+      page.document.synchronize { within.all(selector, wait: 0).map(&:text) }
+    end
+
     # Saving a form goes via the server, which can be slow on a busy CI host. Wait until it has responded: the form has
     # closed (saved), or an error is shown.
     def wait_for_form_save(submit_button_selector, timeout: 30)

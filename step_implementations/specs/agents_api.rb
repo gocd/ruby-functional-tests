@@ -79,9 +79,33 @@ step 'With <count> live agents - teardown' do |count|
   as_admin do
     all_agents = all_agent_uuids
     disable_all_agents(all_agents)
+    # Stop anything the scenario left building. Otherwise destroying the agents abandons the jobs (still "building" on a
+    # dead agent until rescheduled later), and the server refuses to delete the agents, leaving them around for later specs.
+    cancel_stages_building_on_agents
     go_agents.destroy_agents count
     try_delete_all_agents(all_agents)
   end
+end
+
+def agents_building
+  JSON.parse(all_agents_info.body)['_embedded']['agents'].select { |agent| agent['build_details'] }
+end
+
+def cancel_stages_building_on_agents(timeout = 30)
+  building = agents_building
+  return if building.empty?
+
+  # e.g. .../go/pipelines/<pipeline>/<counter>/<stage>/<stage counter>
+  stages = building.map { |agent| agent.dig('build_details', '_links', 'stage', 'href').split('/').last(4).join('/') }.uniq
+  p "Cancelling stages still building at teardown: #{stages.join(', ')}"
+  stages.each do |stage|
+    Helpers::HTTP.quiet.post http_url("/api/stages/#{stage}/cancel"), '',
+                             { accept: 'application/vnd.go.cd+json', 'X-GoCD-Confirm' => 'true' }.merge(basic_configuration.header)
+  end
+
+  deadline = Time.now + timeout
+  sleep 0.5 while agents_building.any? && Time.now < deadline
+  p "Agents still building #{timeout}s after cancelling their stages; continuing teardown anyway" if agents_building.any?
 end
 
 def all_agents_info

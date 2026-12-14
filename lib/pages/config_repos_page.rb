@@ -64,9 +64,10 @@ module Pages
       page.find('[data-test-id="button-ok"]', text: "Save").click
     end
 
+    # Deleting is asynchronous, and the list is only re-rendered once it is re-fetched afterwards, so wait for it to go
     def does_not_contain_repo(repo)
-      actual = find_all_config_repos.sort
-      assert_not_includes(actual, repo)
+      assert_true page.has_no_selector?(:xpath, collapse_header_xpath('config-repo-header', repo), wait: LIST_WAIT),
+                  "Config repo #{repo} still listed. Listed: #{find_all_config_repos}"
     end
 
     def click_delete_config_repo(repo)

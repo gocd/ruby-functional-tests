@@ -42,7 +42,6 @@ ELASTICAGENTS_PLUGIN_RELEASE_URL            = ENV['ELASTICAGENTS_PLUGIN_RELEASE_
 DOCKER_REGISTRY_ARTIFACT_PLUGIN_RELEASE_URL = ENV['DOCKER_REGISTRY_ARTIFACT_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd/docker-registry-artifact-plugin/releases/latest'
 ANALYTICS_PLUGIN_DOWNLOAD_URL               = ENV['ANALYTICS_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-analytics-plugin/releases/latest'
 LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL      = ENV['LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-ldap-authorization-plugin/releases/latest'
-MAVEN_REPO_POLLER_PLUGIN_RELEASE_URL        = ENV['MAVEN_REPO_POLLER_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/1and1/go-maven-poller/releases/133275082'
 
 desc 'cleans all directories'
 task :clean_all do
@@ -176,7 +175,6 @@ namespace :plugins do
     sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/docker-elastic-agents-plugin.jar #{download_url_from_latest_release(DOCKER_EA_PLUGIN_RELEASE_URL)}"
     sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/k8s-elastic-agents.jar #{download_url_from_latest_release(K8S_EA_PLUGIN_RELEASE_URL)}"
     sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/ldap_authorization_plugin.jar #{download_url_from_latest_release(LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/maven_repo_poller_plugin.jar #{download_url_from_latest_release(MAVEN_REPO_POLLER_PLUGIN_RELEASE_URL)}"
     sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/yum_repo_poller_plugin.jar #{download_url_from_latest_release(YUM_REPO_POLLER_PLUGIN_RELEASE_URL)}"
   end
 

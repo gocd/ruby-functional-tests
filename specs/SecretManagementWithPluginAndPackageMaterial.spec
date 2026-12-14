@@ -21,11 +21,6 @@ tags: secret_management, pluggable-scm, plugin-material
 * Set scm username as "user" and password as "{{SECRET:[test][password]}}"
 * Save scm
 
-* Open Package repositories page
-* Edit package repository "yum_repo"
-* Enter repo url as "file:///tmp/packagerepo/{{SECRET:[test][repo]}}"
-* Click save - Already on Package Repositories tab
-
 * On Swift Dashboard Page
 * Edit pipeline "pipeline_with_many_material"
 * Open "Materials" tab - On Pipeline settings page
@@ -36,6 +31,14 @@ tags: secret_management, pluggable-scm, plugin-material
 * Select add new material of type "Package Materials"
 * Select repository "yum_repo" and package "go-agent"
 * Save material
+
+Edit the repository only once a pipeline uses its package. GoCD doesn't update the repository of packages not yet
+used by a pipeline when the repository is edited, so a package material added afterwards would use the old URL.
+
+* Open Package repositories page
+* Edit package repository "yum_repo"
+* Enter repo url as "file:///tmp/packagerepo/{{SECRET:[test][repo]}}"
+* Click save - Already on Package Repositories tab
 
 * On Swift Dashboard Page
 * Looking at pipeline "pipeline_with_many_material" - On Swift Dashboard page

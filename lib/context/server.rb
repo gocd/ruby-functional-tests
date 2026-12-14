@@ -150,6 +150,30 @@ module Context
           end
         end
       end
+      wait_for_external_plugins_to_load
+    end
+
+    # The server reports itself healthy before it has finished loading external plugins, which can take a while longer
+    # on a busy host, so specs using them could fail. Wait until every external plugin jar is known, valid or not.
+    def wait_for_external_plugins_to_load(timeout = 120)
+      expected = Dir.glob("#{GoConstants::SERVER_DIR}/plugins/external/*.jar").map { |jar| File.basename(jar) }
+      missing  = expected
+      deadline = Time.now + timeout
+      until Time.now > deadline
+        missing = expected - loaded_plugin_files
+        return if missing.empty?
+        sleep 1
+      end
+      raise "External plugins not loaded within #{timeout}s: #{missing.join(', ')}"
+    end
+
+    def loaded_plugin_files
+      response = Helpers::HTTP.raising.get("#{GoConstants::SERVER_BASE_URL}/api/admin/plugin_info?include_bad=true", nil,
+                                           { accept: 'application/vnd.go.cd+json' }.merge(basic_configuration.header))
+      JSON.parse(response.body).dig('_embedded', 'plugin_info').filter_map { |info| info['plugin_file_location'] && File.basename(info['plugin_file_location']) }
+    rescue StandardError => e
+      STDERR.puts "#{Time.now} Failed to list loaded plugins: #{e}"
+      []
     end
 
     private

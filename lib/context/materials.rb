@@ -74,7 +74,7 @@ module Context
         end
         initial_commit
         material_path = if GoConstants::RUN_ON_DOCKER
-                          "/materials/#{@path.split('/')[3]}/sample.git"
+                          "#{@path.sub(GoConstants::TEMP_DIR, "/materials")}/sample.git"
                         else
                           "#{@path}/sample.git"
                         end

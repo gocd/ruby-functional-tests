@@ -256,6 +256,23 @@ task :test do
 end
 task default: %w[kill clean_all build_all prepare test]
 
+namespace :docker do
+  desc 'runs the run-on-docker specs against the fetched docker server image, and each (or DOCKER_AGENT_IMAGE_LIMIT) docker agent image for the local platform'
+  task :test do
+    require_relative 'lib/context/docker_manifest_parser'
+    images = Context::DockerManifestParser.new('target/docker-agent').image_names
+    raise 'No docker agent images found for this platform' if images.empty?
+    # Optionally only test the first few agent images, e.g. for quicker smoke tests
+    images = images.first(ENV['DOCKER_AGENT_IMAGE_LIMIT'].to_i) if ENV['DOCKER_AGENT_IMAGE_LIMIT']
+
+    # Table for the specs which run once per agent image
+    File.write('target/docker-agent-images.csv', (['agent image'] + images).join("\n") + "\n")
+    puts "Testing agent images: #{images.join(', ')}"
+
+    sh({ 'RUN_ON_DOCKER' => 'Yes' }, "bundle exec gauge run specs docker-specs --tags 'run-on-docker' #{ENV['DEBUG_GAUGE'] ? '-l debug' : ''}")
+  end
+end
+
 task :setup_tfs_cli do
   ENV['TF_ADDITIONAL_JAVA_ARGS'] = '--enable-native-access=ALL-UNNAMED'
   rm_rf "tfs-tool"

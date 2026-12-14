@@ -15,6 +15,8 @@
 ##########################################################################
 module Context
   class DockerManifestParser
+    include FileUtils
+
     DEFAULT_PLATFORMS = ['linux/amd64']
     MANIFEST = "manifest.json"
 
@@ -38,7 +40,19 @@ module Context
       images_for_current_platform.length
     end
 
-    def select_image_info_at(position)
+    def image_names
+      images_for_current_platform.map { |image_info| image_info['imageName'] }
+    end
+
+    # Selects an image by name, keeping the other images' files so they can be selected later
+    def select_image_named(name)
+      position = image_names.index(name)
+      raise "Image [#{name}] not found for #{docker_platform_for_local_arch} in [#{@manifest}]; available: #{image_names.join(', ')}" unless position
+
+      select_image_info_at(position, keep_other_files: true)
+    end
+
+    def select_image_info_at(position, keep_other_files: false)
       image_info = images_for_current_platform[position]
       @image = image_info['imageName']
       @tag = image_info['tag']
@@ -47,8 +61,23 @@ module Context
       @platforms = platforms_safe(image_info)
       raise "Selected file [#{@file}] not found in folder [#{@fldr}]" unless File.exist?("#{@fldr}/#{@file}")
 
-      clean_non_selected_artifacts
+      clean_non_selected_artifacts unless keep_other_files
       self
+    end
+
+    # Loads the selected image into docker as a native image for the local platform, unless already loaded. Deletes the
+    # fetched files as it goes, to keep disk usage down on docker-in-docker agents; with keep_other_files, only this image's.
+    def load_into_docker(keep_other_files: false)
+      return if system(%(docker image inspect #{@image}:#{@tag} > /dev/null 2>&1))
+
+      oci_folder = "#{@fldr}/oci-#{@image.gsub('.', '-')}"
+      native_file = "#{@fldr}/native-#{@file}"
+      sh %(regctl image import ocidir://#{oci_folder}:#{@tag} "#{@fldr}/#{@file}")
+      keep_other_files ? rm_f("#{@fldr}/#{@file}") : clean_artifacts
+      sh %(regctl image export --name #{@image}:#{@tag} --platform local ocidir://#{oci_folder}:#{@tag} "#{native_file}")
+      rm_rf oci_folder
+      sh %(docker load < "#{native_file}")
+      keep_other_files ? rm_f(native_file) : rm_rf(@fldr)
     end
 
     def clean_artifacts

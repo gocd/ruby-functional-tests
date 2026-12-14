@@ -3,7 +3,7 @@ SmokeTest
 
 SmokeTest
 -------------------
-tags: smoke, run-on-docker
+tags: smoke
 
 Setup of contexts
 * Smoke Configuration - setup

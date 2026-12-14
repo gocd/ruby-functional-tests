@@ -36,6 +36,13 @@ step 'With <count> live agents - setup' do |count|
   agents_spa_page.wait_till_agents_are_idle count
 end
 
+step 'With a live agent using docker image <image> - setup' do |image|
+  go_agents.create_agents 1, docker_image: image
+  agents_spa_page.load
+  agents_spa_page.resize
+  agents_spa_page.wait_till_agents_are_idle 1
+end
+
 step 'Create a <file> file' do |file|
   go_agents.create_stopjob(file)
 end

@@ -24,6 +24,7 @@ module Context
 
     def initialize
       @agent_wrk_dirs = []
+      @docker_agent_images = {}
     end
 
     def start_an_agent_in(dir)
@@ -54,9 +55,10 @@ module Context
       end
     end
 
-    def create_agents(count)
+    # docker_image names one of the fetched docker agent images to run, rather than selecting one by job run instance
+    def create_agents(count, docker_image: nil)
       (1..count.to_i).each do |n|
-        create_agent(n)
+        create_agent(n, docker_image)
       end
     end
 
@@ -83,16 +85,17 @@ module Context
 
     private
 
-    def run_agent_on_docker(identifier)
-      manifest = select_agent_image('target/docker-agent')
-      oci_folder = "target/docker-agent/oci-#{manifest.image.gsub('.', '-')}"
-
-      sh %(regctl image import ocidir://#{oci_folder}:#{manifest.tag} "target/docker-agent/#{manifest.file}")
-      manifest.clean_artifacts
-      sh %(regctl image export --name #{manifest.image}:#{manifest.tag} --platform local ocidir://#{oci_folder}:#{manifest.tag} "target/docker-agent/native-#{manifest.file}")
-      sh %(rm -rf #{oci_folder})
-      sh %(docker load < "target/docker-agent/native-#{manifest.file}")
-      sh %(rm -rf target/docker-agent)
+    def run_agent_on_docker(identifier, image_name = nil)
+      if image_name
+        # Other images are tested in turn, so keep their files, and remove this image again when the agent is destroyed
+        manifest = DockerManifestParser.new('target/docker-agent').select_image_named(image_name)
+        manifest.load_into_docker(keep_other_files: true)
+        @docker_agent_images[identifier] = "#{manifest.image}:#{manifest.tag}"
+      else
+        # Other than when testing each agent image in turn, the first is enough
+        manifest = DockerManifestParser.new('target/docker-agent').select_image_info_at(0)
+        manifest.load_into_docker
+      end
 
       sh %(docker rm --force --volumes agent_#{identifier} || true)
       find_server_docker_ip = "docker inspect gauge_server --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'"
@@ -107,20 +110,9 @@ module Context
         #{manifest.image}:#{manifest.tag})
     end
 
-    def select_agent_image(folder)
-      manifest = DockerManifestParser.new(folder)
-
-      unless ENV['RUN_ON_ALL_SERVER_IMAGE'] || !ENV['GO_JOB_RUN_COUNT'] || manifest.has_image_count?(ENV['GO_JOB_RUN_COUNT'].to_i)
-        raise "Expected job to be configured with GO_JOB_RUN_COUNT=#{manifest.image_count} (current=#{ENV['GO_JOB_RUN_COUNT']}) as manifest implies that's how many agent images we have to test on #{RUBY_PLATFORM}"
-      end
-
-      image_index = (ENV['GO_JOB_RUN_INDEX']&.to_i || 1) - 1
-      manifest.select_image_info_at(image_index)
-    end
-
-    def create_agent(n)
+    def create_agent(n, docker_image = nil)
       if GoConstants::RUN_ON_DOCKER
-        run_agent_on_docker(n)
+        run_agent_on_docker(n, docker_image)
         return
       end
       agent_directory = "#{GoConstants::GAUGE_AGENT_DIR}/agent-#{n}"
@@ -134,6 +126,8 @@ module Context
     def destroy_agent(n)
       if GoConstants::RUN_ON_DOCKER
         sh %(docker rm --force --volumes agent_#{n} || true)
+        image = @docker_agent_images.delete(n)
+        sh %(docker image rm #{image} || true) if image
         return
       end
       Bundler.with_original_env do

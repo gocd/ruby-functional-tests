@@ -172,8 +172,10 @@ module Pages
       material_dest_directory.set(destination)
     end
 
+    # The modal closes only once the pipeline config save completes; later saves need the updated ETag
     def save_material
       page.find('button[data-test-id="button-save"]').click
+      wait_for_form_save('button[data-test-id="button-save"]')
     end
 
     def error_message_for_cron

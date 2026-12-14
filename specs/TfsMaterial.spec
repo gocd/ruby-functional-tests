@@ -5,7 +5,7 @@ TfsMaterial
 
 Setup of contexts
 * Tfs configuration - setup
-* With "2" live agents - setup
+* With "1" live agents - setup
 * Using pipeline "basic-tfs-pipeline" - setup
 * Capture go state "TfsMaterial" - setup
 
@@ -119,4 +119,4 @@ Add resource "tfs" to an agent - Using Agents API
 Teardown of contexts
 _____________________
 * Capture go state "TfsMaterial" - teardown
-* With "2" live agents - teardown
+* With "1" live agents - teardown

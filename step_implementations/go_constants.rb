@@ -19,7 +19,8 @@ require 'socket'
 class GoConstants
   GO_VERSION = ENV['GO_VERSION'] || '16.11.0'
 
-  HOSTNAME = Socket.gethostname
+  # e.g. 'localhost' when running against a local development server, whose Rails only allows local host names
+  HOSTNAME = ENV['GO_SERVER_HOSTNAME'] || Socket.gethostname
   IPADDRESS = Socket.getaddrinfo(Socket.gethostname, 'echo', Socket::AF_INET)[0][3]
   SERVER_PORT = ENV['GO_SERVER_PORT'] || '8253'
   SERVER_BASE_URL = "http://#{HOSTNAME}:#{SERVER_PORT}/go".freeze

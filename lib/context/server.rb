@@ -21,14 +21,22 @@ module Context
     START_COMMAND = OS.windows? ? %w[cmd /c bin/start-go-server-service.bat start] : 'bin/go-server'
     STOP_COMMAND = OS.windows? ? %w[cmd /c bin/stop-go-server-service.bat stop] : 'bin/go-server'
 
+    class << self
+      # Whether the tests started the server, rather than using one already running locally (e.g. a development server)
+      attr_accessor :started_by_tests
+    end
+
     def start
       if GoConstants::RUN_ON_DOCKER
         mkdir_p(GoConstants::TEMP_DIR)
         run_server_on_docker
+        self.class.started_by_tests = true
         return
       end
 
       return if GoConstants::DEVELOPMENT_MODE && server_running_at_all?
+
+      self.class.started_by_tests = true
 
       cp 'resources/with-reset-db-if-necessary.sh', GoConstants::SERVER_DIR
       cp 'resources/db/db.properties', GoConstants::SERVER_DIR
@@ -156,6 +164,8 @@ module Context
     # The server reports itself healthy before it has finished loading external plugins, which can take a while longer
     # on a busy host, so specs using them could fail. Wait until every external plugin jar is known, valid or not.
     def wait_for_external_plugins_to_load(timeout = 120)
+      return unless self.class.started_by_tests # An existing server has its own plugins, and is presumably already up
+
       expected = Dir.glob("#{GoConstants::SERVER_DIR}/plugins/external/*.jar").map { |jar| File.basename(jar) }
       missing  = expected
       deadline = Time.now + timeout

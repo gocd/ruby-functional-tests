@@ -52,6 +52,19 @@ step 'Verify <job> job is not present' do |job|
   assert_false stage_settings_page.job_present? job
 end
 
+step 'Move job <job> to position <position>' do |job, position|
+  stage_settings_page.move_job(job, position.to_i)
+end
+
+step 'Save job order' do
+  stage_settings_page.save_job_order
+end
+
+step 'Verify jobs are in order <jobs>' do |jobs|
+  expected = jobs.split(',').map(&:strip)
+  assert_true stage_settings_page.has_job_order?(expected), "Expected jobs in order #{expected}, but were #{stage_settings_page.job_names}"
+end
+
 step 'Verify option <option> is selected' do |option|
   assert_true stage_settings_page.option_is_selected? option
 end

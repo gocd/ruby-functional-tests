@@ -37,17 +37,56 @@ module Pages
     # Moving between pipeline/stage/job settings only changes the URL fragment, so wait for the stage-level tabs to render
     load_validation { load_check(page.has_selector?('ul[class^="index__tabs__"] a', text: 'PERMISSIONS', wait: 10)) }
 
+    # Cells are found relative to the job's name, as editable stages have an extra cell before it to drag the job by
     def job_resources(job)
-      page.find('td a', text: job).ancestor('tr').find('td:nth-child(2)').text
+      page.find(:xpath, "#{job_name_cell(job)}/following-sibling::td[1]").text
     end
 
     def run_on_all(job)
-      page.find('td a', text: job).ancestor('tr').find('td:nth-child(3)').text
+      page.find(:xpath, "#{job_name_cell(job)}/following-sibling::td[2]").text
     end
 
     def has_job?(job, resources:, run_on_all:)
-      row = "//tr[td/a[normalize-space(.)='#{job}']]"
-      page.has_xpath?("#{row}[td[2][normalize-space(.)='#{resources}']][td[3][normalize-space(.)='#{run_on_all}']]", wait: LIST_WAIT)
+      page.has_xpath?("#{job_name_cell(job)}[following-sibling::td[1][normalize-space(.)='#{resources}']]" \
+                      "[following-sibling::td[2][normalize-space(.)='#{run_on_all}']]", wait: LIST_WAIT)
+    end
+
+    def job_names
+      page.all("[data-test-id='job-name']").map(&:text)
+    end
+
+    def has_job_order?(jobs)
+      page.document.synchronize(LIST_WAIT) do
+        raise Capybara::ExpectationNotMet, "Jobs are in order #{job_names}" unless job_names == jobs
+      end
+      true
+    rescue Capybara::ExpectationNotMet
+      false
+    end
+
+    # Jobs are reordered by HTML5 drag and drop, which WebDriver can't perform in Firefox, so fire the browser's events
+    def move_job(job, position)
+      from = job_names.index(job) or raise "Job #{job} not listed: #{job_names}"
+      page.evaluate_async_script(<<~JS, from, position - 1)
+        const [from, to, done] = arguments;
+        const rows = () => document.querySelectorAll("[data-test-id='table-body'] tr");
+        const afterRedraw = (fn) => setTimeout(fn, 100);
+        const dataTransfer = new DataTransfer();
+        dataTransfer.effectAllowed = "move";
+        rows()[from].dispatchEvent(new DragEvent("dragstart", {dataTransfer, bubbles: true}));
+        afterRedraw(() => {
+          rows()[to].dispatchEvent(new DragEvent("dragover", {bubbles: true}));
+          afterRedraw(() => {
+            rows()[to].dispatchEvent(new DragEvent("dragend", {bubbles: true}));
+            afterRedraw(done);
+          });
+        });
+      JS
+    end
+
+    def save_job_order
+      page.find("[data-test-id='reorder-confirmation'] button[data-test-id='save-btn']").click
+      page.assert_selector("[data-test-id='flash-message-success']", text: 'Jobs reordered successfully.', wait: 30)
     end
 
     def open_job(job)
@@ -168,6 +207,12 @@ module Pages
     def set_trigger_type(value)
       page.find('input[data-test-id="approval-checkbox"]', visible: false)
           .sibling('label[data-test-id="switch-paddle"]').set(value)
+    end
+
+    private
+
+    def job_name_cell(job)
+      "//tr/td[a[normalize-space(.)='#{job}']]"
     end
   end
 end

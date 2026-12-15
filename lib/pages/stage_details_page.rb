@@ -32,6 +32,8 @@ module Pages
     element :compare_pipeline_link, '#stage_run_details .compare_pipeline a'
     element :compare,"a[title='Compare with the previous build']"
 
+    # Otherwise a navigation that hasn't finished leaves later steps acting on the previous page (e.g. reloading it)
+    load_validation { load_check(page.has_css?('#tab_container')) }
 
 
     def verify_latest_revision_for_modification(modification_number)

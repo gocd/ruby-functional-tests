@@ -307,9 +307,18 @@ namespace :db do
       else
         puts "Using postgres with version #{db_version}"
 
+        # The database is thrown away after the job, so don't wait for anything to reach the disk. Syncing slows the job
+        # (initdb alone spends ~15s syncing) and the I/O slows other jobs sharing the instance's disk.
+        postgres_conf = <<~CONF
+          unix_socket_directories = '/tmp'
+          fsync = off
+          synchronous_commit = off
+          full_page_writes = off
+        CONF
+
         [
-            "/usr/pgsql-#{db_version}/bin/initdb /go/.pg-data",
-            "echo \"unix_socket_directories = '/tmp'\" >> ~/.pg-data/postgresql.conf",
+            "/usr/pgsql-#{db_version}/bin/initdb --no-sync /go/.pg-data",
+            "cat >> /go/.pg-data/postgresql.conf <<'EOF'\n#{postgres_conf}EOF",
             "mkdir /go/.pg-data/log && /usr/pgsql-#{db_version}/bin/pg_ctl start -l /go/.pg-data/log/logfile -D /go/.pg-data -w -t 60"
         ].each do |command|
           system(command) || (puts "Failed to run command. Tried running: #{command}"; exit 1)

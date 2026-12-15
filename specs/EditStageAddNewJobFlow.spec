@@ -54,6 +54,11 @@ Testing autocomplete on Resources
 
 * Open "Jobs" tab - On Stage settings page
 
+* Move job "third-Job" to position "1"
+* Save job order
+* Reload page
+* Verify jobs are in order "third-Job, defaultJob, second-job"
+
 * Delete job "defaultJob"
 * Verify "second-job" job is present
 * Verify "defaultJob" job is not present

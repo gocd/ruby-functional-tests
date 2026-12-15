@@ -80,6 +80,7 @@ end
 # A JS error (e.g. while rendering) can leave a page broken in ways that only show up as a later timeout, so log them
 def report_browser_errors(browser)
   browser.script.add_javascript_error_handler do |error|
+    next if error.text.to_s.start_with?('downloadable font:') # Font downloads interrupted by navigating away
     frames = (error.stack_trace || {})['callFrames'] || []
     where  = frames.first(5).map { |f| "#{f['functionName']} (#{f['url'].to_s.split('/').last}:#{f['lineNumber']})" }
     STDERR.puts "#{Time.now.strftime('%H:%M:%S.%L')} Browser JS error: #{error.text}#{" at #{where.join(' < ')}" unless where.empty?}"

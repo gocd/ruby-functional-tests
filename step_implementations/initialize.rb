@@ -63,6 +63,7 @@ Capybara.register_driver :selenium do |app|
              ::Selenium::WebDriver::Firefox::Service.driver_path = `which geckodriver`.chomp
              options = ::Selenium::WebDriver::Firefox::Options.new
              options.args << "--headless" if RbConfig::CONFIG['host_os'] =~ /linux/
+             options.web_socket_url = true # BiDi, to report errors from the page (see below)
              { browser: browser, options: options }
            else
              chromedriver_path = `which chromedriver`.chomp
@@ -71,7 +72,23 @@ Capybara.register_driver :selenium do |app|
              ::Selenium::WebDriver::Edge::Service.driver_path = chromedriver_path
              { browser: browser }
            end
-  Capybara::Selenium::Driver.new(app, **config)
+  driver = Capybara::Selenium::Driver.new(app, **config)
+  report_browser_errors(driver.browser) if browser == :firefox
+  driver
+end
+
+# A JS error (e.g. while rendering) can leave a page broken in ways that only show up as a later timeout, so log them
+def report_browser_errors(browser)
+  browser.script.add_javascript_error_handler do |error|
+    frames = (error.stack_trace || {})['callFrames'] || []
+    where  = frames.first(5).map { |f| "#{f['functionName']} (#{f['url'].to_s.split('/').last}:#{f['lineNumber']})" }
+    STDERR.puts "#{Time.now.strftime('%H:%M:%S.%L')} Browser JS error: #{error.text}#{" at #{where.join(' < ')}" unless where.empty?}"
+  end
+  browser.script.add_console_message_handler do |message|
+    STDERR.puts "#{Time.now.strftime('%H:%M:%S.%L')} Browser console #{message.level}: #{message.text}" if %w[error warn].include?(message.level.to_s)
+  end
+rescue StandardError => e
+  STDERR.puts "Not reporting browser errors: #{e}"
 end
 
 Capybara.default_driver = :selenium

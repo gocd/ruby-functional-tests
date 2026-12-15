@@ -98,13 +98,17 @@ module Pages
       end
     end
 
-    def delete_task (task_no)
+    # The task disappears from the list straight away, but is only deleted once the pipeline has been saved
+    def delete_task(task_no)
       page.find("i[data-test-id='task-#{task_no.to_i - 1}-delete-icon']").click
       page.find("button[data-test-id='primary-action-button']").click
+      page.assert_selector("[data-test-id='flash-message-success']", text: 'Task deleted successfully.', wait: 30)
     end
 
+    # e.g. "Command: ls"
     def verify_task_with_command_is_not_exists(command)
-      page.has_no_css?('li.task_property.command span.value', text: command.split(':').last.strip)
+      key, value = command.split(':', 2).map(&:strip)
+      page.has_no_css?("[data-test-id='tasks-container'] [data-test-id='key-value-value-#{key.downcase}']", exact_text: value)
     end
 
     def verify_task_with_command_is_not_exist_in_config(task, command, job, stage, pipeline)

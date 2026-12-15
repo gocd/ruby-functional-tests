@@ -31,8 +31,9 @@ step 'Verify that stage is named <stage_name>' do |stage_name|
 end
 
 step 'Verify job <job> with resources as <resources> and run on all as <run_on_all>' do |job, resources, run_on_all|
-  assert_equal resources, stage_settings_page.job_resources(job)
-  assert_equal run_on_all, stage_settings_page.run_on_all(job)
+  assert_true stage_settings_page.has_job?(job, resources: resources, run_on_all: run_on_all),
+              "Expected job #{job} with resources '#{resources}' and run on all '#{run_on_all}', but was " \
+              "'#{stage_settings_page.job_resources(job)}' and '#{stage_settings_page.run_on_all(job)}'"
 end
 
 step 'Open job <job>' do |job|

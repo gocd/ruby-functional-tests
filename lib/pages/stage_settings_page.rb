@@ -45,6 +45,11 @@ module Pages
       page.find('td a', text: job).ancestor('tr').find('td:nth-child(3)').text
     end
 
+    def has_job?(job, resources:, run_on_all:)
+      row = "//tr[td/a[normalize-space(.)='#{job}']]"
+      page.has_xpath?("#{row}[td[2][normalize-space(.)='#{resources}']][td[3][normalize-space(.)='#{run_on_all}']]", wait: LIST_WAIT)
+    end
+
     def open_job(job)
       page.find('td a', exact_text: job).click
       wait_for_tab('JOB SETTINGS')

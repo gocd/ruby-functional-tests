@@ -43,9 +43,12 @@ Setup of contexts
 * Verify stage "defaultStage" is "Passed" - On Swift Dashboard page
 
 * Create a new config repo pipeline with name "third-pipeline" on repo "3" as downstream of "non-existing-pipeline"
-* Verify pipeline "third-pipeline" do not show up - On Swift Dashboard page
+
+The error shows the server has processed the change and rejected it, so the pipeline isn't missing just because the
+server hasn't got to it yet.
 
 * Verify server health message "Pipeline with name '$non-existing-pipeline$' does not exist, it is defined as a dependency for pipeline '$third-pipeline$'" is shown
+* Verify pipeline "third-pipeline" do not show up - On Swift Dashboard page
 
 * Update config repo pipeline with name "third-pipeline" as downstream of "second-pipeline"
 * Verify pipeline "third-pipeline" shows up - On Swift Dashboard page

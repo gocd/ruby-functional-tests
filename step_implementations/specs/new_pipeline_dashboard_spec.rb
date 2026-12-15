@@ -107,11 +107,20 @@ step 'Verify pipeline <pipeline> shows up - On Swift Dashboard page' do |pipelin
   new_pipeline_dashboard_page.wait_till_pipeline_showsup pipeline
 end
 
-step 'Verify pipeline <pipeline> do not show up - On Swift Dashboard page' do |pipeline|
+step 'Verify pipeline <pipelines> do not show up - On Swift Dashboard page' do |pipelines|
   new_pipeline_dashboard_page.load(autoRefresh: @auto_refresh)
-  assert_raise RuntimeError do
-    new_pipeline_dashboard_page.wait_till_pipeline_showsup pipeline, 5
-  end
+  shown = new_pipeline_dashboard_page.shown_pipelines(pipelines.split(',').map(&:strip))
+  assert_empty shown, "Pipelines shown on the dashboard when they shouldn't be: #{shown.join(', ')}"
+end
+
+# For after config changes: the server updates the dashboard in the background, so a pipeline missing from it may just
+# not be there yet. These use the admin's dashboard, which lists all pipelines unless the admin has personalized it.
+step 'Wait for dashboard to list pipelines <pipelines> - Using Dashboard API' do |pipelines|
+  basic_configuration.wait_for_dashboard(listed: pipelines.split(',').map(&:strip))
+end
+
+step 'Wait for dashboard to stop listing pipelines <pipelines> - Using Dashboard API' do |pipelines|
+  basic_configuration.wait_for_dashboard(not_listed: pipelines.split(',').map(&:strip))
 end
 
 step 'Verify pipeline is editable - On Swift Dashboard page' do |_pipeline|

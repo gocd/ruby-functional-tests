@@ -43,6 +43,21 @@ module Context
       p "Dashboard did not show any newly configured pipeline within #{timeout}s (last error: #{@dashboard_error.inspect}); continuing anyway"
     end
 
+    def wait_for_dashboard(listed: [], not_listed: [], timeout: 30)
+      listed     = listed.map { |name| scenario_state.get(name) || name }
+      not_listed = not_listed.map { |name| scenario_state.get(name) || name }
+      deadline   = Time.now + timeout
+      loop do
+        names = dashboard_pipeline_names
+        return if @dashboard_error.nil? && (listed - names).empty? && (not_listed & names).empty?
+        if Time.now > deadline
+          raise "Dashboard didn't list #{listed - names} and stop listing #{not_listed & names} within #{timeout}s" \
+                "#{" (last error: #{@dashboard_error})" if @dashboard_error}"
+        end
+        sleep 0.2
+      end
+    end
+
     # Config repos in these tests are local git repos, so we know exactly which revision the server should have parsed
     # (successfully or not) once it has caught up.
     def wait_for_config_repos_to_sync(timeout = 60)

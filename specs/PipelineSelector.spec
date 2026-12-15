@@ -73,6 +73,7 @@ Enable security
 * Enter pipeline group name "dependency-group" - Already On Clone Pipeline pop up
 * Save Cloning
 * Verify pipeline "admin-test-dependency" is paused with message "Scheduling is paused by pipelineSelectorAdmin (Under construction)"
+* Wait for dashboard to list pipelines "admin-test-basic, admin-test-dependency" - Using Dashboard API
 
 * On Swift Dashboard Page
 * Verify pipeline "admin-test-basic" do not show up - On Swift Dashboard page
@@ -150,6 +151,7 @@ Enable security
 * On Admin pipeline page
 * Delete "dependency-group-pipeline-1"
 * Move pipeline "artifact-md5-verification-pipeline-1" from group "artifact_md5_verification" to group "basic"
+* Wait for dashboard to stop listing pipelines "dependency-group-pipeline-1" - Using Dashboard API
 
 //Verify 'admin' sees his own selections except the deleted pipeline
 * Logout and login as "pipelineSelectorAdmin"

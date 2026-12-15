@@ -332,6 +332,18 @@ module Pages
       has_no_pipeline_name? text: (scenario_state.get(pipeline) || pipeline)
     end
 
+    # The dashboard shows only a spinner until its first response arrives, then renders all of that response at once. So
+    # once it has rendered without an error, a pipeline that isn't shown wasn't in the response: no need to wait or reload.
+    # The server updates its dashboard in the background after config changes though, so after changing config, first
+    # wait for the dashboard to reflect the change (e.g. 'Wait for dashboard to list pipelines').
+    def shown_pipelines(pipelines)
+      assert_true has_dashboard_container?, 'Dashboard did not load'
+      errors = page.all('.callout:not(.info) .dashboard-message', wait: 0).map(&:text)
+      raise "Dashboard shows an error: #{errors.join(', ')}" unless errors.empty?
+
+      pipelines.select { |pipeline| has_pipeline_name?(text: scenario_state.get(pipeline) || pipeline, wait: 0) }
+    end
+
     def wait_till_pipeline_showsup(pipeline, wait_time = 5)
       wait_till_event_occurs_or_bomb wait_time, "Pipeline #{pipeline} failed to show up on dashboard" do
         reload_page

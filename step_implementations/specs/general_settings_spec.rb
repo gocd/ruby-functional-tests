@@ -23,7 +23,7 @@ step 'Add secure environment variable <variable_name> with value <variable_value
 end
 
 step 'Save task changes' do
-  general_settings_page.task_save.click
+  general_settings_page.save_task
 end
 
 step 'Save Changes' do

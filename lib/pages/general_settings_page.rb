@@ -120,5 +120,18 @@ module Pages
     def error_message_for_field(element)
       element.sibling('span[class*="forms__form-error-text___"]').text
     end
+
+    # Saving a task saves the whole pipeline. Wait until that's done, when the modal either closes or shows why it can't
+    # save, so the next step doesn't act on the page while the modal is still saving or closing.
+    def save_task
+      task_save.click
+      page.document.synchronize(LIST_WAIT) do
+        next if page.has_no_css?("[data-test-id='modal-title']", wait: 0)
+        next if page.has_css?("[data-test-id='modal-body'] span[class*='forms__form-error-text___'], " \
+                              "[data-test-id='modal-body'] [data-test-id^='flash-message-']", wait: 0)
+
+        raise Capybara::ExpectationNotMet, 'Expected the task to be saved, or why not to be shown'
+      end
+    end
   end
 end

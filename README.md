@@ -36,14 +36,15 @@ Other than this, you need
 
     ```shell
     cd ../gocd
-    ./gradlew clean installers:agentGenericZip installers:serverGenericZip installers:versionFile publishToMavenLocal
+    ./gradlew clean installers:agentGenericZip installers:serverGenericZip installers:versionFile plugin-infra:go-plugin-api:assemble
     ```
 
-2. Build GoCD plugins:
+2. Build GoCD plugins against that API, along with the latest releases of other plugins the specs use (set
+   `GITHUB_TOKEN` to avoid GitHub's rate limits):
 
     ```shell
     cd ../go-plugins
-    ./gradlew clean assemble copyJarsToOnePlace -PgoVersion=$(jq '.go_full_version' -r ../gocd/installers/target/distributions/meta/version.json)
+    ./gradlew clean copyJarsToOnePlace -PgoPluginApiDir=../gocd/plugin-infra/go-plugin-api/target/libs
     ```
 
 3. Install Ruby gems for functional tests:

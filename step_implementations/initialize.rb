@@ -77,15 +77,6 @@ Capybara.register_driver :selenium do |app|
   driver
 end
 
-# Enabling BiDi (for error reporting) also makes Selenium navigate via BiDi. Since then, navigations on CI have sometimes
-# returned before the new page loaded, leaving later steps acting on the previous page. Not reproduced locally, so for
-# now keep navigating with the classic WebDriver commands, as before BiDi was enabled.
-Selenium::WebDriver::Remote::BiDiBridge.class_eval do
-  %i[get go_back go_forward refresh].each do |name|
-    define_method(name, Selenium::WebDriver::Remote::Bridge.instance_method(name))
-  end
-end
-
 # A JS error (e.g. while rendering) can leave a page broken in ways that only show up as a later timeout, so log them
 def report_browser_errors(browser)
   browser.script.add_javascript_error_handler do |error|

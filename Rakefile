@@ -20,13 +20,11 @@ require 'fileutils'
 require 'sys-proctable'
 require 'os'
 require 'json'
-require 'open-uri'
 include Sys
 
 GO_SERVER_DIRNAME   = ENV['GO_TRUNK_DIR']   || 'gocd'
 GO_PLUGINS_DIRNAME  = ENV['GO_PLUGINS_DIR'] || 'go-plugins'
 def go_version;       ENV['GO_VERSION']     || (raise 'Environment variable GO_VERSION not set, exiting......') end
-def github_token;     ENV['GITHUB_TOKEN']   || (raise 'Environment variable GITHUB_TOKEN not set - needed to pull plugin releases without being rate-limited...') end
 
 GAUGE_TAGS          = ENV['GAUGE_TAGS'] || 'smoke'
 GO_PIPELINE_COUNTER = ENV['GO_PIPELINE_COUNTER'] || 0
@@ -34,8 +32,6 @@ GO_JOB_RUN_COUNT    = ENV['GO_JOB_RUN_COUNT']
 GO_JOB_RUN_INDEX    = ENV['GO_JOB_RUN_INDEX']
 LOAD_BALANCED       = GO_JOB_RUN_COUNT && GO_JOB_RUN_INDEX
 DEVELOPMENT_MODE    = !ENV['GO_PIPELINE_NAME']
-
-ANALYTICS_PLUGIN_DOWNLOAD_URL = ENV['ANALYTICS_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-analytics-plugin/releases/latest'
 
 desc 'cleans all directories'
 task :clean_all do
@@ -151,10 +147,6 @@ end
 
 namespace :plugins do
 
-  def download_url_from_latest_release(releases_url)
-    JSON.parse(URI.open(releases_url, "Authorization" => "Bearer #{github_token}").read)['assets'][0]['browser_download_url']
-  end
-
   # The go-plugins build includes the latest releases of other plugins the specs use
   desc 'copy the plugins in the go server'
   task :prepare do
@@ -164,13 +156,11 @@ namespace :plugins do
     else
       cp_r 'target/go-plugins-dist/.', "target/go-server-#{go_version}/plugins/external"
     end
-
   end
 
+  # Assumes go-plugins-dist includes the analytics plugin, which plugins:prepare copies into the server
   desc 'task for preparing analytics plugin'
   task :prepare_analytics do
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/analytics-plugin.jar #{download_url_from_latest_release(ANALYTICS_PLUGIN_DOWNLOAD_URL)}"
-
     # preparing the database - drop and recreate analytics database
     ENV['ANALYTICS_DB_NAME_TO_USE'] = "#{ENV['ANALYTICS_DB_NAME'] || "analytics"}"
     ENV['POSTGRES_DB_HOST_TO_USE']  = "#{ENV['DB_HOST'] || "localhost"}"

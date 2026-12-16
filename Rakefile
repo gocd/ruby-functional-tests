@@ -35,13 +35,7 @@ GO_JOB_RUN_INDEX    = ENV['GO_JOB_RUN_INDEX']
 LOAD_BALANCED       = GO_JOB_RUN_COUNT && GO_JOB_RUN_INDEX
 DEVELOPMENT_MODE    = !ENV['GO_PIPELINE_NAME']
 
-DOCKER_EA_PLUGIN_RELEASE_URL                = ENV['DOCKER_EA_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd-contrib/docker-elastic-agents/releases/latest'
-K8S_EA_PLUGIN_RELEASE_URL                   = ENV['K8S_EA_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd/kubernetes-elastic-agents/releases/latest'
-YUM_REPO_POLLER_PLUGIN_RELEASE_URL          = ENV['YUM_REPO_POLLER_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd/gocd-yum-repository-poller-plugin/releases/latest'
-ELASTICAGENTS_PLUGIN_RELEASE_URL            = ENV['ELASTICAGENTS_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd-contrib/elastic-agent-skeleton-plugin/releases/latest'
-DOCKER_REGISTRY_ARTIFACT_PLUGIN_RELEASE_URL = ENV['DOCKER_REGISTRY_ARTIFACT_PLUGIN_RELEASE_URL'] || 'https://api.github.com/repos/gocd/docker-registry-artifact-plugin/releases/latest'
-ANALYTICS_PLUGIN_DOWNLOAD_URL               = ENV['ANALYTICS_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-analytics-plugin/releases/latest'
-LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL      = ENV['LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-ldap-authorization-plugin/releases/latest'
+ANALYTICS_PLUGIN_DOWNLOAD_URL = ENV['ANALYTICS_PLUGIN_DOWNLOAD_URL'] || 'https://api.github.com/repos/gocd/gocd-analytics-plugin/releases/latest'
 
 desc 'cleans all directories'
 task :clean_all do
@@ -161,6 +155,7 @@ namespace :plugins do
     JSON.parse(URI.open(releases_url, "Authorization" => "Bearer #{github_token}").read)['assets'][0]['browser_download_url']
   end
 
+  # The go-plugins build includes the latest releases of other plugins the specs use
   desc 'copy the plugins in the go server'
   task :prepare do
     mkdir_p "target/go-server-#{go_version}/plugins/external"
@@ -170,12 +165,6 @@ namespace :plugins do
       cp_r 'target/go-plugins-dist/.', "target/go-server-#{go_version}/plugins/external"
     end
 
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/elastic-agent-skeleton-plugin.jar #{download_url_from_latest_release(ELASTICAGENTS_PLUGIN_RELEASE_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/docker-registry-artifact-plugin.jar #{download_url_from_latest_release(DOCKER_REGISTRY_ARTIFACT_PLUGIN_RELEASE_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/docker-elastic-agents-plugin.jar #{download_url_from_latest_release(DOCKER_EA_PLUGIN_RELEASE_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/k8s-elastic-agents.jar #{download_url_from_latest_release(K8S_EA_PLUGIN_RELEASE_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/ldap_authorization_plugin.jar #{download_url_from_latest_release(LDAP_AUTHORIZATION_PLUGIN_DOWNLOAD_URL)}"
-    sh "curl -fsSL --compressed -H \"Authorization: Bearer ${GITHUB_TOKEN}\" --output target/go-server-#{go_version}/plugins/external/yum_repo_poller_plugin.jar #{download_url_from_latest_release(YUM_REPO_POLLER_PLUGIN_RELEASE_URL)}"
   end
 
   desc 'task for preparing analytics plugin'
@@ -198,22 +187,15 @@ namespace :plugins do
   end
 
   desc 'gradle build go plugins'
-  task build: %i[version api] do
+  task build: :api do
     cd "../#{GO_PLUGINS_DIRNAME}" do
-      go_full_version = JSON.parse(File.read("../#{GO_SERVER_DIRNAME}/installers/target/distributions/meta/version.json"))['go_full_version']
-      sh "./gradlew -q jar -PgoVersion=#{go_full_version} -DskipTests"
-    end
-  end
-
-  task :version do
-    cd "../#{GO_SERVER_DIRNAME}" do
-      sh './gradlew -q installers:versionFile'
+      sh "./gradlew -q copyJarsToOnePlace -PgoPluginApiDir=../#{GO_SERVER_DIRNAME}/plugin-infra/go-plugin-api/target/libs"
     end
   end
 
   task :api do
     cd "../#{GO_SERVER_DIRNAME}" do
-      sh './gradlew -q plugin-infra:go-plugin-api:install plugin-infra:go-plugin-api-internal:install'
+      sh './gradlew -q plugin-infra:go-plugin-api:assemble'
     end
   end
 end

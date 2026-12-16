@@ -19,11 +19,11 @@ ruby.compile = false
 
 "prepare:gocd" = {
     wait_for = "prepare:gocd-clean",
-    run = "cd ../gocd && ./gradlew installers:agentGenericZip installers:serverGenericZip installers:versionFile publishToMavenLocal"
+    run = "cd ../gocd && ./gradlew installers:agentGenericZip installers:serverGenericZip installers:versionFile plugin-infra:go-plugin-api:assemble"
 }
 "prepare:go-plugins" = {
     wait_for = ["prepare:gocd-clean", "prepare:gocd"],
-    run = "cd ../go-plugins && ./gradlew assemble copyJarsToOnePlace -PgoVersion=$(jq '.go_full_version' -r ../gocd/installers/target/distributions/meta/version.json)"
+    run = "cd ../go-plugins && ./gradlew copyJarsToOnePlace -PgoPluginApiDir=../gocd/plugin-infra/go-plugin-api/target/libs"
 }
 "prepare:test" = {
     depends = ["prepare:gocd", "prepare:go-plugins"],

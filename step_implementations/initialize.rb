@@ -77,6 +77,21 @@ Capybara.register_driver :selenium do |app|
   driver
 end
 
+# When the browser crashes (e.g. "Failed to decode response from marionette"), every later step fails with "Tried to run
+# command without establishing a connection", so start another rather than failing the rest of the specs too
+def restart_browser_if_unusable
+  driver = Capybara.current_session.driver
+  driver.browser.window_handles
+rescue StandardError => e
+  STDERR.puts "#{Time.now.strftime('%H:%M:%S.%L')} Browser unusable (#{e.class}: #{e.message.lines.first.to_s.strip}), starting another"
+  begin
+    driver.quit # Always forgets the browser, even if it can't be quit
+  rescue StandardError
+    # Already gone
+  end
+  report_browser_errors(driver.browser) if (ENV['browser'] || 'firefox') == 'firefox'
+end
+
 # A JS error (e.g. while rendering) can leave a page broken in ways that only show up as a later timeout, so log them
 def report_browser_errors(browser)
   browser.script.add_javascript_error_handler do |error|
@@ -120,10 +135,17 @@ ensure
 end
 end
 
+before_scenario do
+  restart_browser_if_unusable
+end
+
 after_scenario do
+  restart_browser_if_unusable
   app_base_page.logout
   # The logout page redirects to the login page via a 5s JS timer. Navigate away so that timer can't fire and hijack
   # the next scenario's first browser navigation (often ~5s later due to config reload sleeps in setup)
   Capybara.page.driver.browser.navigate.to('about:blank')
+ensure
+  # Even if the browser fails, so the next scenario doesn't start with this one's (e.g. secured) config
   basic_configuration.reset_config
 end

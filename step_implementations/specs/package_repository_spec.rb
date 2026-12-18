@@ -155,6 +155,5 @@ step 'Verify error message on package repo page <msg>' do |msg|
 end
 
 step 'Verify connection to package repository is successful with message <msg>' do |msg|
-  package_repository_page.check_connection_button.click
-  package_repository_page.msg.assert_text(msg)
+  package_repository_page.check_connection_and_assert_success(msg)
 end

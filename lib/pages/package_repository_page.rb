@@ -41,6 +41,12 @@ module Pages
 
     load_validation { load_check(has_add_package_repo_button?) }
 
+    # The plugin checks the connection itself, which can take a couple of seconds on a busy machine
+    def check_connection_and_assert_success(msg)
+      check_connection_button.click
+      page.assert_selector("div[data-test-id='flash-message-success']", text: msg, wait: LIST_WAIT)
+    end
+
     def assert_repo_listed(repo_name)
       page.assert_selector(REPO_NAME, exact_text: repo_name)
     end

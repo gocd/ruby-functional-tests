@@ -31,17 +31,17 @@ Admins: admin
 
 * Attempt to pause pipeline "pipeline1" with cause "gauge testing it - second pause to test with view only user" and should return with http status "200"
 
+Non existent pipeline steps
+
+* Attempt to pause pipeline "non-existent-pipeline" with cause "gauge testing it" and should return with http status "404"
+* Attempt to unpause pipeline "non-existent-pipeline" and should return with http status "404"
+
 * Logout - from any page
 
 * Login as "group1View"
 
 * Attempt to pause pipeline "pipeline1" with cause "gauge testing it - user has view only" and should return with http status "403"
 * Attempt to unpause pipeline "pipeline1" and should return with http status "403"
-
-Non existent pipeline steps
-
-* Attempt to pause pipeline "non-existent-pipeline" with cause "gauge testing it" and should return with http status "404"
-* Attempt to unpause pipeline "non-existent-pipeline" and should return with http status "404"
 
 * Logout - from any page
 

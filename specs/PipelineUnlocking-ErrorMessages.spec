@@ -20,6 +20,7 @@ tags: pipeline-unlocking
 * Verify unlocking "basic-pipeline-slow" is not acceptable because "Lock exists within the pipeline configuration but no pipeline instance is currently in progress"
 * Verify unlocking "environment-pipeline-locked" is not acceptable because "Lock exists within the pipeline configuration but no pipeline instance is currently in progress"
 * Verify unlocking "environment-pipeline" is not acceptable because "No lock exists within the pipeline configuration for"
+* As user "admin"
 * Verify unlocking "foo" fails as pipeline is not found
 
 

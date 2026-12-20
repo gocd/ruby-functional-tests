@@ -95,14 +95,15 @@ tags: schedule, api
 
 * Attempt to get scheduled list of jobs should return with status "200"
 
+* Looking at pipeline "doesnt-exist" - On Swift Dashboard page
+* Schedule should return code "404"
+
 * Logout - from any page
 
 * Login as "view"
 
 * Looking at pipeline "admin-pipeline" - On Swift Dashboard page
 * Schedule should return code "403"
-* Looking at pipeline "doesnt-exist" - On Swift Dashboard page
-* Schedule should return code "404"
 * Looking at pipeline "basic-pipeline-fast-api" - On Swift Dashboard page
 * Using "foo" revision of "material-that-doesn't-exist" of type "git" for pipeline "basic-pipeline-fast-api"
 * Schedule should return code "422"

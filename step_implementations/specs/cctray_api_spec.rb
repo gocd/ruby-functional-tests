@@ -11,8 +11,8 @@ step 'Verify cctray feed contains stage <stage> with current activity <current_a
   latest_revision=Context::GitMaterials.new(current_material_url).latest_revision
   author=Context::GitMaterials.new(current_material_url).auther_name latest_revision
   project_node=doc.xpath("//Project[@name='#{scenario_state.get(pipeline)} :: #{stage}'] [@lastBuildLabel='#{label}']")
-  assert_equal project_node.attr('lastBuildStatus').value,last_status
-  assert_equal project_node.attr('activity').value,current_activity
+  assert_equal last_status, project_node.attr('lastBuildStatus').value
+  assert_equal current_activity, project_node.attr('activity').value
   assert_includes author, project_node.xpath('//messages/message').first.attr('text')
 end
 
@@ -23,8 +23,8 @@ step 'Verify cctray feed contains stage <stage> job <job> with current activity 
   latest_revision=Context::GitMaterials.new(current_material_url).latest_revision
   author=Context::GitMaterials.new(current_material_url).auther_name latest_revision
   project_node= doc.xpath("//Project[@name='#{scenario_state.get(pipeline)} :: #{stage} :: #{job}'] [@lastBuildLabel='#{label}']")
-  assert_equal project_node.attr('lastBuildStatus').value,last_status
-  assert_equal project_node.attr('activity').value,current_activity
+  assert_equal last_status, project_node.attr('lastBuildStatus').value
+  assert_equal current_activity, project_node.attr('activity').value
   assert_includes author, project_node.xpath('//messages/message').first.attr('text')
 end
 step 'Verify cctray feed contains stage <stage> with relative weburl <weburl> with label <label>' do |stage,weburl,label|
@@ -43,15 +43,15 @@ end
 step 'Verify cctray feed contains stage <stage> job <job> with current activity <current_activity> with label <label> and last status <last_status>' do |stage,job,current_activity,label,last_status|
   doc=scenario_state.get('cctray_response')
   project_node= doc.xpath("//Project[@name='#{scenario_state.self_pipeline} :: #{stage} :: #{job}'] [@lastBuildLabel='#{label}']")
-  assert_equal project_node.attr('lastBuildStatus').value,last_status
-  assert_equal project_node.attr('activity').value,current_activity
+  assert_equal last_status, project_node.attr('lastBuildStatus').value
+  assert_equal current_activity, project_node.attr('activity').value
 end
 
 step 'Verify cctray feed contains stage <stage> with current activity <current_activity> with label <label> and last status <last_status>' do |stage,current_activity,label, last_status|
   doc=scenario_state.get('cctray_response')
   project_node= doc.xpath("//Project[@name='#{scenario_state.self_pipeline} :: #{stage}'] [@lastBuildLabel='#{label}']")
-  assert_equal project_node.attr('lastBuildStatus').value,last_status
-  assert_equal project_node.attr('activity').value,current_activity
+  assert_equal last_status, project_node.attr('lastBuildStatus').value
+  assert_equal current_activity, project_node.attr('activity').value
 end
 
 step 'Verify cctray does not contain pipeline <pipeline> with stage <stage>' do |pipeline,stage|

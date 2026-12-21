@@ -609,11 +609,11 @@ module Pages
     end
 
     def stage_overview_verify_rerun_failed_btn_state(is_enabled)
-      assert_equal !page.find("[data-test-id='job-rerun-container']").find_all('button')[0].disabled?, is_enabled
+      assert_equal is_enabled, !page.find("[data-test-id='job-rerun-container']").find_all('button')[0].disabled?
     end
 
     def stage_overview_verify_rerun_selected_btn_state(is_enabled)
-      assert_equal !page.find("[data-test-id='job-rerun-container']").find_all('button')[1].disabled?, is_enabled
+      assert_equal is_enabled, !page.find("[data-test-id='job-rerun-container']").find_all('button')[1].disabled?
     end
 
     def stage_overview_verify_failed_job_count(count)

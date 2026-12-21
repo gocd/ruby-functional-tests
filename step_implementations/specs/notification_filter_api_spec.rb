@@ -37,16 +37,16 @@ end
 
 step 'Verify notification filter is set for pipeline <pipeline> stage <stage> event <event> and match commit <match_commit>' do |pipeline, stage, event, match_commit|
 	response  = JSON.parse(scenario_state.get('api_response').body)
-	assert_equal response['pipeline'], scenario_state.get(pipeline)
-	assert_equal response['stage'], stage
-	assert_equal response['event'], event
-	assert_equal response['match_commits'], match_commit.casecmp('true') ? true : false
+	assert_equal scenario_state.get(pipeline), response['pipeline']
+	assert_equal stage, response['stage']
+	assert_equal event, response['event']
+	assert_equal match_commit.casecmp('true') ? true : false, response['match_commits']
 end
 
 step 'List all notification filter should show <idss_list> filters' do |idss_list|
 	expected_filters  = idss_list.split(/[\s,]+/).map {|id| id.to_i}
 	actual_filters = JSON.parse(list_all_filters.body)['_embedded']['filters'].map {|filters| filters['id']}
-	assert_equal actual_filters.sort, expected_filters.sort, "Response did not have expected list of filters. Actual Filters #{actual_filters}"
+	assert_equal expected_filters.sort, actual_filters.sort, "Response did not have expected list of filters. Actual Filters #{actual_filters}"
 end
 
 step 'Update notification filter <id> by changing the <param> to <value>' do |id, param, value|

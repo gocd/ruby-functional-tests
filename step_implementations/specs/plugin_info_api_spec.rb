@@ -19,13 +19,13 @@ PLUGIN_INFO_API_VERSION = 'application/vnd.go.cd+json'.freeze
 step 'Get plugins info for plugin <plugin_id>' do |plugin_id|
   res = Helpers::HTTP.raising.get http_url("/api/admin/plugin_info/#{plugin_id}"), nil,
                                   { accept: PLUGIN_INFO_API_VERSION }.merge(basic_configuration.header)
-  assert_equal res.status, 200
+  assert_equal 200, res.status
   scenario_state.put 'plugins_info_response', res.body
 end
 
 step 'Plugin info response should have <entity> of <key> value <value>' do |entity, key, value|
   response = scenario_state.get 'plugins_info_response'
-  assert_equal JSON.parse(response)[entity].first[key], value
+  assert_equal value, JSON.parse(response)[entity].first[key]
 end
 
 step 'Plugin info response should have <entity> with <key>' do |entity, key|

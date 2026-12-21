@@ -49,6 +49,6 @@ def verify_deprecated_headers(api)
 end
 
 def verify_deprecation_header_exists(api, response)
-  assert_equal response.headers[:x_gocd_api_deprecated_in], "v#{api['deprecation_info']['deprecated_in']}"
-  assert_equal response.headers[:x_gocd_api_removal_in], "v#{api['deprecation_info']['removal_in']}"
+  assert_equal "v#{api['deprecation_info']['deprecated_in']}", response.headers[:x_gocd_api_deprecated_in]
+  assert_equal "v#{api['deprecation_info']['removal_in']}", response.headers[:x_gocd_api_removal_in]
 end

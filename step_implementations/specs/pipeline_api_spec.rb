@@ -115,7 +115,7 @@ end
 
 step 'Attempt to get scheduled list of jobs should return with status <return_code>' do |return_code|
   response = Helpers::HTTP.quiet.get(http_url("/api/feed/jobs/scheduled.xml"), nil, basic_configuration.header)
-  assert_equal response.status, return_code.to_i
+  assert_equal return_code.to_i, response.status
 end
 
 step 'Using latest revision of material of type <type> named <material> for pipeline <pipeline>' do |type, material, pipeline|

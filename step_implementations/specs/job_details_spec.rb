@@ -176,9 +176,9 @@ step 'Append <text> to artifact <artifact> and Verify return code is <code> - Us
                                 { file: Faraday::Multipart::FilePart.new('test.txt', 'text/plain') },
                                 { Confirm: 'true' }.merge(basic_configuration.header))
   if code.to_i == 200 || code.to_i == 201
-    assert_equal res.body, "File #{artifact} was appended successfully"
+    assert_equal "File #{artifact} was appended successfully", res.body
   else
-    assert_equal res.status.to_i, code.to_i
+    assert_equal code.to_i, res.status.to_i
   end
 end
 
@@ -187,7 +187,7 @@ step 'Create artifact <artifact> and Verify return code is <code> - Using Artifa
   payload = { file: Faraday::Multipart::FilePart.new(artifact, 'text/plain') }
   response = Helpers::HTTP.quiet.post http_url("/files/#{scenario_state.get('locator')}/#{artifact}"), payload,
                              { Confirm: 'true' }.merge(basic_configuration.header)
-  assert_equal response.status, code.to_i
+  assert_equal code.to_i, response.status
 end
 
 step 'Verify artifact <artifact> contains text <text>' do |artifact,text|

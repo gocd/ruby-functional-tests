@@ -36,6 +36,10 @@ module Pages
       texts_of("div[data-test-id='collapse-header'] span[data-test-id='key-value-value-name']")
     end
 
+    def has_scm?(scm_name)
+      page.has_selector?(:xpath, collapse_header_xpath('key-value-value-name', scm_name), wait: LIST_WAIT)
+    end
+
     def open_scm_config(scm_name)
       find_collapsible_header(scm_name).click
     end

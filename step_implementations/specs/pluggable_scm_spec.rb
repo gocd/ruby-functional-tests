@@ -43,9 +43,9 @@ step "Verify message <msg> for scm spa" do |message|
 end
 
 step "Verify scm listing contains <scm_labels>" do |scm_labels|
-  expected = scm_labels.split(/[\s,]+/).map(&:strip)
-  actual   = pluggable_scm_page.scm_labels
-  assert_true difference(expected, actual).empty?, "Assertion failed. Expected: #{expected}, Actual: #{actual}"
+  scm_labels.split(/[\s,]+/).map(&:strip).each do |scm_name|
+    assert_true pluggable_scm_page.has_scm?(scm_name), "Expected scm listing to contain #{scm_name}, but was: #{pluggable_scm_page.scm_labels}"
+  end
 end
 
 step "Open scm configuration for <scm_name>" do |scm_name|

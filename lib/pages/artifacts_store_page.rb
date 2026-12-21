@@ -54,6 +54,7 @@ module Pages
 
     def save_store
       save.click
+      wait_for_form_save("button[data-test-id='button-save']")
     end
 
     def expand_plugin

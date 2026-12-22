@@ -83,11 +83,12 @@ module Pages
     end
 
     def apply_selection
-      personalization_modal.find_button('Save').click
+      personalization_modal.find_button('Save', disabled: false).click
+      page.assert_no_selector('.overlay-personalize-editor', wait: 15) # wait for the save to complete
     end
 
-    def current_view_name
-      dashboard_tabs.find(".dashboard-tab.current .tab-name").text
+    def assert_current_view(view_name)
+      dashboard_tabs.assert_selector('.dashboard-tab.current .tab-name', text: /\A#{Regexp.escape(view_name)}\z/i)
     end
 
     def switch_to_tab(tab_name)

@@ -36,9 +36,11 @@ step 'Verify users <users> are disabled' do |users|
 end
 
 step 'Enable users <users>' do |users|
+  # Select all users before a single update, as each update re-renders the user list and clears selections
   users.split(',').each do |user|
-    user_summary_page.enable(user)
+    user_summary_page.select_user(user.strip)
   end
+  user_summary_page.enable
 end
 
 step 'Disable users <users>' do |users|

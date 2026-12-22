@@ -63,8 +63,7 @@ module Pages
       end
     end
 
-    def enable(user)
-      select_user(user)
+    def enable
       page.find_button('Enable', disabled: false).click
     end
 

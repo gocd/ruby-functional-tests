@@ -15,7 +15,7 @@
 ##########################################################################
 
 step 'Verify current view is <view_name>' do |view_name|
-  assert_equal view_name.downcase, dashboard_personalization.current_view_name.downcase
+  dashboard_personalization.assert_current_view(view_name)
 end
 
 step 'Start creating new view' do

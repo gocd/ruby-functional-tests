@@ -83,6 +83,7 @@ def restart_browser_if_unusable
   driver = Capybara.current_session.driver
   driver.browser.window_handles
 rescue StandardError => e
+  raise if driver.nil? # Couldn't even start a browser, so there is nothing to restart
   STDERR.puts "#{Time.now.strftime('%H:%M:%S.%L')} Browser unusable (#{e.class}: #{e.message.lines.first.to_s.strip}), starting another"
   begin
     driver.quit # Always forgets the browser, even if it can't be quit

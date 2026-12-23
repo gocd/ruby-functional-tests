@@ -55,8 +55,9 @@ module Pages
     end
 
     def add_new_role_permission(permission, role)
-      page.execute_script('document.querySelector("[data-test-id=\'add-role-permission\']").scrollIntoView(true)')
-      page.find("[data-test-id='add-role-permission']").click
+      add_role_button = page.find("[data-test-id='add-role-permission']")
+      page.scroll_to(add_role_button, align: :top)
+      add_role_button.click
       new_role_element = page.all("[data-test-id='role-name']", wait: 10).last
       new_role_element.set(role)
       new_role_element.ancestor("tr").find("[data-test-id='#{permission}-permission']").click unless permission.eql? 'view'

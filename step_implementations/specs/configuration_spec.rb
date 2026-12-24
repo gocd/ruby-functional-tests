@@ -47,10 +47,6 @@ step 'ConflictingConfiguration - setup' do
   secure_configuration.setup 'conflict-cruise-config.xml', 'password.properties'
 end
 
-step 'ConfigMergeGitConflictForGroupAdmin - setup' do
-  secure_configuration.setup 'conflict-cruise-config-for-group-admin.xml', 'password.properties'
-end
-
 step 'Template admin configuration - setup' do
   secure_configuration.setup 'template-admin-cruise-config.xml', 'password.properties'
 end

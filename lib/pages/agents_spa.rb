@@ -60,7 +60,7 @@ module Pages
     end
 
     def get_agents_count(state)
-      (agents_column text: state).size
+      (agents_column exact_text: state).size
     end
 
     def add_resource(resource)
@@ -92,8 +92,9 @@ module Pages
     end
 
     # Enable/Disable/Delete selected agents, waiting for the request to complete (e.g. "Disabled 1 agent")
-    def perform(action)
+    def perform(action, confirm: action.casecmp?('delete'))
       click_on action.upcase
+      page.find("button[data-test-id='primary-action-button']").click if confirm
       assert_success_message("#{action.capitalize}d ")
     end
 
@@ -102,7 +103,7 @@ module Pages
     end
 
     def summary_count(label)
-      page.find("[data-test-id='key-value-value-#{label.downcase}']").find('span').text
+      page.find("[data-test-id='key-value-value-#{slugify(label)}']").find('span').text
     end
 
     def get_listed_agents(column_name)

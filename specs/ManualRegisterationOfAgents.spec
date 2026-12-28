@@ -13,7 +13,7 @@ Setup of contexts
 * Capture go state "SmokeTest" - setup
 
 * Verify agent summary shows "Pending" agent count as "1"
-* Verify agent summary shows "Enabled" agent count as "0"
+* Verify agent summary shows "Enabled (Approved)" agent count as "0"
 * Approve a pending agent
 * Verify agents at state "Idle" is "1"
 * Verify agents at state "Pending" is "0"

@@ -130,5 +130,5 @@ end
 
 step 'Approve a pending agent' do |_count|
   agents_spa_page.select_agent_with_status('Pending')
-  agents_spa_page.perform 'Enable'
+  agents_spa_page.perform 'Enable', confirm: true
 end

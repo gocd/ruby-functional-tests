@@ -79,7 +79,7 @@ Disable agent
 
 * Select agent "1"
 * "Disable" agent
-* Verify agent "1" status is "Disabled"
+* Verify agent "1" status is "Disabled (Idle)"
 
 Sort by status
 
@@ -88,9 +88,9 @@ Sort by status
 * On Agents page
 * Wait till agent "1" status is "Building"
 * Sort by "Status"
-* Verify agents "Status" has values in order as "Disabled, Idle, Idle, Building"
+* Verify agents "Status" has values in order as "Disabled (Idle), Idle, Idle, Building"
 * Sort by "Status"
-* Verify agents "Status" has values in order as "Building, Idle, Idle, Disabled"
+* Verify agents "Status" has values in order as "Building, Idle, Idle, Disabled (Idle)"
 
 * On Swift Dashboard Page
 * Create a "stopjob" file and validate pipeline completed
@@ -105,7 +105,7 @@ Delete agent
 * Verify agent "4" status is "Idle"
 * Select agent "4"
 * "Disable" agent
-* Verify agent "4" status is "Disabled"
+* Verify agent "4" status is "Disabled (Idle)"
 * Select agent "4"
 * "Delete" agent
 * Verify listed agents count is "3"

@@ -715,6 +715,28 @@
         </jobs>
       </stage>
     </pipeline>
+    <pipeline name="pipeline-with-html-report">
+      <materials>
+        <git url="material-for-pipeline-with-html-report" materialName="git" autoUpdate="false"/>
+      </materials>
+      <stage name="defaultStage">
+        <approval type="manual"/>
+        <jobs>
+          <job name="defaultJob">
+            <tasks>
+              <exec command="ls"/>
+            </tasks>
+            <artifacts>
+              <artifact type="build" src="reports/html-report"/>
+            </artifacts>
+            <tabs>
+              <tab name="Report" path="html-report/index.html"/>
+              <tab name="AccessGoCD" path="html-report/access-gocd.html"/>
+            </tabs>
+          </job>
+        </jobs>
+      </stage>
+    </pipeline>
     <pipeline name="basic-pipeline-with-git-material">
       <materials>
         <git url="material-for-basic-pipeline-with-git-material" dest="git" materialName="git" autoUpdate="false"/>

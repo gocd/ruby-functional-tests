@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Test report</title>
+  <link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<h1>Test report</h1>
+<p id="embedded-script">not run</p>
+<p id="storage">not available</p>
+<p id="sibling-script">not run</p>
+<p id="sibling-data">not loaded</p>
+<img id="sibling-image" src="assets/passed.svg" alt="Passed">
+<a href="details/index.html">Details</a>
+<div style="height: 3000px"></div>
+<script>
+  document.getElementById('embedded-script').textContent = 'embedded script ran';
+  localStorage.setItem('storage', 'storage available');
+  document.getElementById('storage').textContent = localStorage.getItem('storage');
+</script>
+<script src="assets/report.js"></script>
+</body>
+</html>

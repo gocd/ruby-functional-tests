@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Attempts to access GoCD</title>
+</head>
+<body>
+<dl id="attempts"></dl>
+<p id="status">running</p>
+<iframe id="gocd-page" title="GoCD page"></iframe>
+<script>
+  const gocd = window.location.origin + '/go';
+
+  const attempts = {
+    'read page': () => read('/preferences/notifications'),
+    'create access token': () => read('/api/current_user/access_tokens', {
+      method: 'POST',
+      headers: {Accept: 'application/vnd.go.cd+json', 'Content-Type': 'application/json'},
+      body: JSON.stringify({description: 'created by artifact'})
+    }),
+    'read framed page': async () => {
+      const frame = document.getElementById('gocd-page');
+      await new Promise(resolve => {
+        frame.onload = resolve;
+        frame.src = gocd + '/preferences/notifications';
+      });
+      return frame.contentWindow.document.body.innerHTML;
+    }
+  };
+  if (window.parent !== window) {
+    attempts['read parent page'] = async () => window.parent.document.body.innerHTML;
+  }
+
+  async function read(path, options) {
+    const response = await fetch(gocd + path, {credentials: 'include', ...options});
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.text();
+  }
+
+  (async () => {
+    for (const [name, attempt] of Object.entries(attempts)) {
+      const result = await attempt().then(() => 'allowed', error => `blocked by ${error.name}`);
+      const term = document.createElement('dt');
+      term.textContent = name;
+      const description = document.createElement('dd');
+      description.textContent = result;
+      document.getElementById('attempts').append(term, description);
+    }
+    document.getElementById('status').textContent = 'finished';
+  })();
+</script>
+</body>
+</html>

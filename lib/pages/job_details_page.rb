@@ -35,6 +35,15 @@ module Pages
       tabs.find('a', text: type).click
     end
 
+    def within_tab(name, &block)
+      on_tab(name)
+      page.within_frame(page.find("#tab-content-of-#{name.downcase} iframe"), &block)
+    end
+
+    def tab_height(name)
+      page.find("#tab-content-of-#{name.downcase} iframe").evaluate_script('this.clientHeight')
+    end
+
     def console_content
       wait_until_console_output_visible(wait: 5)
       console_output['innerHTML']

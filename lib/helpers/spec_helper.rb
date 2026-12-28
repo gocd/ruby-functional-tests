@@ -51,6 +51,7 @@ require 'pages/general_settings_page'
 require 'pages/job_settings_page'
 require 'pages/publish_artifacts_view'
 require 'pages/job_details_page'
+require 'pages/html_report_page'
 require 'pages/compare_pipeline_page'
 require 'pages/stage_settings_page'
 require 'pages/pipeline_settings_page'
@@ -201,6 +202,10 @@ module Helpers
 
     def job_details_page
       Pages::JobDetailsPage.new
+    end
+
+    def html_report_page
+      Pages::HtmlReportPage.new
     end
 
     def compare_pipeline_page

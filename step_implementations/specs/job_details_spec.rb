@@ -166,6 +166,12 @@ step 'Verify artifacts tab contains file <file> in dir <dir>' do |file, dir|
   assert_true job_details_page.file_exist_in_dir_in_artifacts_tab? file, dir
 end
 
+step 'Open artifact <artifact> in directory <dir> - On Job details page' do |artifact, dir|
+  job_details_page.on_tab 'Artifacts'
+  assert_true job_details_page.file_exist_in_dir_in_artifacts_tab?(artifact, dir)
+  job_details_page.click_artifact artifact
+end
+
 step 'For pipeline <pipeline> label <pipeline_label> stage <stage> counter <counter> job <job>' do |pipeline, pipeline_label, stage, counter, job|
   scenario_state.put('locator', "#{scenario_state.get(pipeline)}/#{pipeline_label}/#{stage}/#{counter}/#{job}")
 end

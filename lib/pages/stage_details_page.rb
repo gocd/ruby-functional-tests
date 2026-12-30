@@ -123,7 +123,8 @@ module Pages
 
     def click_other_runs(run)
       page.find('#show_other_stage_runs').click
-      page.find('span', text:run).ancestor('a').click
+      # Elements found via `ancestor` aren't found again if a page refresh replaces them just before clicking
+      page.document.synchronize { page.find('#other_stage_runs a', text: run).click }
     end
 
     def stage_has_other_runs?

@@ -670,7 +670,7 @@
                 <jobs>
                     <job name="defaultJob">
                         <tasks>
-                            <exec command="ls"/>
+                            <exec command="sleep" args="5"/>
                         </tasks>
                     </job>
                 </jobs>
